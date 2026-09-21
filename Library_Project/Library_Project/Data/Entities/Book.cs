@@ -24,6 +24,8 @@ namespace Library_Project.Data.Entities
         [Required]
         public Category Category { get; set; }
 
+        public int CategoryId { get; set; }
+
         [DisplayFormat(DataFormatString = "{0:N2}", ApplyFormatInEditMode = false)]
         public double Stock { get; set; }
        

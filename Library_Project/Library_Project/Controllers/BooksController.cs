@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Library_Project.Data.Entities;
 using Library_Project.Data;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 public class BooksController : Controller
 {
@@ -16,6 +17,7 @@ public class BooksController : Controller
     // GET: BOOKS
     public async Task<IActionResult> Index()    
     {
+        var books = await _context.Books.Include(b => b.Category).ToListAsync();
         return View(await _context.Books.ToListAsync());
     }
 
@@ -40,6 +42,7 @@ public class BooksController : Controller
     // GET: BOOKS/Create
     public IActionResult Create()
     {
+        ViewBag.CategoryId = new SelectList(_context.Category, "Id", "Name");
         return View();
     }
 
@@ -48,14 +51,16 @@ public class BooksController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Title,Author,Publisher,YearOfPublication,Category,Stock")] Book book)
+    public async Task<IActionResult> Create([Bind("Id,Title,Author,Publisher,YearOfPublication,CategoryId,Stock")] Book book)
     {
+        ModelState.Remove("Category");
         if (ModelState.IsValid)
         {
             _context.Add(book);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        ViewBag.CategoryId = new SelectList(_context.Category, "Id", "Name", book.CategoryId);
         return View(book);
     }
 
@@ -72,6 +77,7 @@ public class BooksController : Controller
         {
             return NotFound();
         }
+        ViewBag.CategoryId = new SelectList(_context.Category, "Id", "Name", book.CategoryId);
         return View(book);
     }
 
@@ -80,13 +86,14 @@ public class BooksController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Title,Author,Publisher,YearOfPublication,Category,Stock")] Book book)
+    public async Task<IActionResult> Edit(int? id, [Bind("Id,Title,Author,Publisher,YearOfPublication,CategoryId,Stock")] Book book)
     {
         if (id != book.Id)
         {
             return NotFound();
         }
 
+        ModelState.Remove("Category");
         if (ModelState.IsValid)
         {
             try
@@ -107,6 +114,7 @@ public class BooksController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        ViewBag.CategoryId = new SelectList(_context.Category, "Id", "Name", book.CategoryId);
         return View(book);
     }
 
