@@ -11,15 +11,20 @@ namespace Library_Project.Data.Entities
         [MaxLength(250, ErrorMessage = "The field {0} can not exceed {1} characters length.")]
         public string? Title { get; set; }
 
+        [Required]
+        [MaxLength(200, ErrorMessage = "The field {0} can not exceed {1} characters length.")]
         public string? Author { get; set; }
 
+        [Required]
         public string? Publisher { get; set; }
 
         [Display(Name = "Year of publication")]
         public int YearOfPublication { get; set; }
 
-        public string? Category { get; set; }
+        [Required]
+        public Categoty Category { get; set; }
 
+        [DisplayFormat(DataFormatString = "{0:N2}", ApplyFormatInEditMode = false)]
         public double Stock { get; set; }
        
     }

@@ -1,0 +1,27 @@
+﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+
+namespace Library_Project.Data.Entities
+{
+    public class Loan
+    {
+        public int Id { get; set; }
+
+        [Display(Name = "Loan Date")]
+        public DateTime LoanDate { get; set; }
+
+        [Display(Name = "Return Period")]
+        public int ReturnPeriod { get; set; }
+
+        public Book Book { get; set; }
+
+        public Reader Reader { get; set; }
+
+        public bool Returned { get; set; }
+
+        [DisplayFormat(DataFormatString = "{0:C2}", ApplyFormatInEditMode = false)]
+        public decimal Fee { get; set; }
+
+        public bool FeePaid { get; set; }
+    }
+}
