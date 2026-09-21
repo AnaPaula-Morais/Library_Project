@@ -2,7 +2,7 @@
 
 namespace Library_Project.Data.Entities
 {
-    public class Categoty
+    public class Category
     {
         public int Id { get; set; }
 

@@ -22,7 +22,7 @@ namespace Library_Project.Data.Entities
         public int YearOfPublication { get; set; }
 
         [Required]
-        public Categoty Category { get; set; }
+        public Category Category { get; set; }
 
         [DisplayFormat(DataFormatString = "{0:N2}", ApplyFormatInEditMode = false)]
         public double Stock { get; set; }
