@@ -9,8 +9,11 @@ builder.Services.AddDbContext<DataContext>(cfg =>
 {
     cfg.UseSqlServer(builder.Configuration.GetConnectionString("defaultConnection"));
 });
+builder.Services.AddTransient<SeedDb>();
 
 var app = builder.Build();
+
+RunSeeding(app);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -32,3 +35,13 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+void RunSeeding(WebApplication app)
+{
+    var scopeFactory = app.Services.GetService<IServiceScopeFactory>();
+    using(var scope = scopeFactory.CreateScope())
+    {
+        var seeder = scope.ServiceProvider.GetService<SeedDb>();
+        seeder.SeedAsync().Wait();
+    }
+}

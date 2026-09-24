@@ -16,7 +16,7 @@ public class CategoriesController : Controller
     // GET: CATEGORYS
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Category.ToListAsync());
+        return View(await _context.Categories.ToListAsync());
     }
 
     // GET: CATEGORYS/Details/5
@@ -27,7 +27,7 @@ public class CategoriesController : Controller
             return NotFound();
         }
 
-        var category = await _context.Category
+        var category = await _context.Categories
             .FirstOrDefaultAsync(m => m.Id == id);
         if (category == null)
         {
@@ -67,7 +67,7 @@ public class CategoriesController : Controller
             return NotFound();
         }
 
-        var category = await _context.Category.FindAsync(id);
+        var category = await _context.Categories.FindAsync(id);
         if (category == null)
         {
             return NotFound();
@@ -118,7 +118,7 @@ public class CategoriesController : Controller
             return NotFound();
         }
 
-        var category = await _context.Category
+        var category = await _context.Categories
             .FirstOrDefaultAsync(m => m.Id == id);
         if (category == null)
         {
@@ -133,10 +133,10 @@ public class CategoriesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var category = await _context.Category.FindAsync(id);
+        var category = await _context.Categories.FindAsync(id);
         if (category != null)
         {
-            _context.Category.Remove(category);
+            _context.Categories.Remove(category);
         }
 
         await _context.SaveChangesAsync();
@@ -145,6 +145,6 @@ public class CategoriesController : Controller
 
     private bool CategoryExists(int? id)
     {
-        return _context.Category.Any(e => e.Id == id);
+        return _context.Categories.Any(e => e.Id == id);
     }
 }

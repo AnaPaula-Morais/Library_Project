@@ -30,6 +30,7 @@ public class BooksController : Controller
         }
 
         var book = await _context.Books
+            .Include(b => b.Category)
             .FirstOrDefaultAsync(m => m.Id == id);
         if (book == null)
         {
@@ -42,7 +43,7 @@ public class BooksController : Controller
     // GET: BOOKS/Create
     public IActionResult Create()
     {
-        ViewBag.CategoryId = new SelectList(_context.Category, "Id", "Name");
+        ViewBag.CategoryId = new SelectList(_context.Categories, "Id", "Name");
         return View();
     }
 
@@ -60,7 +61,7 @@ public class BooksController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
-        ViewBag.CategoryId = new SelectList(_context.Category, "Id", "Name", book.CategoryId);
+        ViewBag.CategoryId = new SelectList(_context.Categories, "Id", "Name", book.CategoryId);
         return View(book);
     }
 
@@ -72,12 +73,13 @@ public class BooksController : Controller
             return NotFound();
         }
 
+        //ver na tabela se o id existe
         var book = await _context.Books.FindAsync(id);
         if (book == null)
         {
             return NotFound();
         }
-        ViewBag.CategoryId = new SelectList(_context.Category, "Id", "Name", book.CategoryId);
+        ViewBag.CategoryId = new SelectList(_context.Categories, "Id", "Name", book.CategoryId);
         return View(book);
     }
 
@@ -114,7 +116,7 @@ public class BooksController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
-        ViewBag.CategoryId = new SelectList(_context.Category, "Id", "Name", book.CategoryId);
+        ViewBag.CategoryId = new SelectList(_context.Categories, "Id", "Name", book.CategoryId);
         return View(book);
     }
 

@@ -12,9 +12,7 @@
                     <h4 class="mb-0 fw-bold">New Book</h4>
                 </div>
                 <div class="card-body p-4">
-                    <form asp-action="Create" method="post">
-                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
-
+                    <form asp-action="Create" method="post">                      
                         <div class="mb-3">
                             <label asp-for="Title" class="form-label fw-semibold">Title</label>
                             <input asp-for="Title" class="form-control" placeholder="Enter the book title" />

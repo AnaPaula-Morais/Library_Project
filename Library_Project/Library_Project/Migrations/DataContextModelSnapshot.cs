@@ -75,7 +75,7 @@ namespace Library_Project.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Category");
+                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("Library_Project.Data.Entities.Loan", b =>
@@ -113,7 +113,7 @@ namespace Library_Project.Migrations
 
                     b.HasIndex("ReaderId");
 
-                    b.ToTable("Loan");
+                    b.ToTable("Loans");
                 });
 
             modelBuilder.Entity("Library_Project.Data.Entities.Reader", b =>
@@ -142,7 +142,7 @@ namespace Library_Project.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Reader");
+                    b.ToTable("Readers");
                 });
 
             modelBuilder.Entity("Library_Project.Data.Entities.Reservation", b =>
@@ -171,7 +171,7 @@ namespace Library_Project.Migrations
 
                     b.HasIndex("ReaderId");
 
-                    b.ToTable("Reservation");
+                    b.ToTable("Reservations");
                 });
 
             modelBuilder.Entity("Library_Project.Data.Entities.Book", b =>
