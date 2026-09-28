@@ -7,31 +7,27 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 public class BooksController : Controller
 {
-    private readonly DataContext _context;
-
-    public BooksController(DataContext context)
+    private readonly IRepository _repository;
+    public BooksController(IRepository repository)
     {
-        _context = context;
+        _repository = repository;
     }
 
     // GET: BOOKS
-    public async Task<IActionResult> Index()    
+    public IActionResult Index()    
     {
-        var books = await _context.Books.Include(b => b.Category).ToListAsync();
-        return View(await _context.Books.ToListAsync());
+        return View(_repository.GetBooks());
     }
 
     // GET: BOOKS/Details/5
-    public async Task<IActionResult> Details(int? id)
+    public IActionResult Details(int? id)
     {
         if (id == null)
         {
             return NotFound();
         }
 
-        var book = await _context.Books
-            .Include(b => b.Category)
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var book = _repository.GetBook(id.Value);
         if (book == null)
         {
             return NotFound();
@@ -43,7 +39,7 @@ public class BooksController : Controller
     // GET: BOOKS/Create
     public IActionResult Create()
     {
-        ViewBag.CategoryId = new SelectList(_context.Categories, "Id", "Name");
+        ViewBag.CategoryId = new SelectList(_repository.GetCategories(), "Id", "Name");
         return View();
     }
 
@@ -57,16 +53,16 @@ public class BooksController : Controller
         ModelState.Remove("Category");
         if (ModelState.IsValid)
         {
-            _context.Add(book);
-            await _context.SaveChangesAsync();
+            _repository.AddBook(book);
+            await _repository.SaveAllAsync();
             return RedirectToAction(nameof(Index));
         }
-        ViewBag.CategoryId = new SelectList(_context.Categories, "Id", "Name", book.CategoryId);
+        ViewBag.CategoryId = new SelectList(_repository.GetCategories(), "Id", "Name", book.CategoryId);
         return View(book);
     }
 
     // GET: BOOKS/Edit/5
-    public async Task<IActionResult> Edit(int? id)
+    public IActionResult Edit(int? id)
     {
         if (id == null)
         {
@@ -74,12 +70,12 @@ public class BooksController : Controller
         }
 
         //ver na tabela se o id existe
-        var book = await _context.Books.FindAsync(id);
+        var book = _repository.GetBook(id.Value);
         if (book == null)
         {
             return NotFound();
         }
-        ViewBag.CategoryId = new SelectList(_context.Categories, "Id", "Name", book.CategoryId);
+        ViewBag.CategoryId = new SelectList(_repository.GetCategories(), "Id", "Name", book.CategoryId);
         return View(book);
     }
 
@@ -100,12 +96,12 @@ public class BooksController : Controller
         {
             try
             {
-                _context.Update(book);
-                await _context.SaveChangesAsync();
+                _repository.UpdataBook(book);
+                await _repository.SaveAllAsync();
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!BookExists(book.Id))
+                if (!_repository.BookExists(book.Id))
                 {
                     return NotFound();
                 }
@@ -116,20 +112,19 @@ public class BooksController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
-        ViewBag.CategoryId = new SelectList(_context.Categories, "Id", "Name", book.CategoryId);
+        ViewBag.CategoryId = new SelectList(_repository.GetCategories(), "Id", "Name", book.CategoryId);
         return View(book);
     }
 
     // GET: BOOKS/Delete/5
-    public async Task<IActionResult> Delete(int? id)
+    public IActionResult Delete(int? id)
     {
         if (id == null)
         {
             return NotFound();
         }
 
-        var book = await _context.Books
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var book = _repository.GetBook(id.Value);
         if (book == null)
         {
             return NotFound();
@@ -141,20 +136,15 @@ public class BooksController : Controller
     // POST: BOOKS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var book = await _context.Books.FindAsync(id);
+        var book = _repository.GetBook(id);
         if (book != null)
         {
-            _context.Books.Remove(book);
+            _repository.RemoveBook(book);
         }
 
-        await _context.SaveChangesAsync();
+        await _repository.SaveAllAsync();
         return RedirectToAction(nameof(Index));
-    }
-
-    private bool BookExists(int? id)
-    {
-        return _context.Books.Any(e => e.Id == id);
     }
 }

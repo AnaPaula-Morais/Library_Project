@@ -10,6 +10,7 @@ builder.Services.AddDbContext<DataContext>(cfg =>
     cfg.UseSqlServer(builder.Configuration.GetConnectionString("defaultConnection"));
 });
 builder.Services.AddTransient<SeedDb>();
+builder.Services.AddScoped<IRepository, Repository>();
 
 var app = builder.Build();
 
