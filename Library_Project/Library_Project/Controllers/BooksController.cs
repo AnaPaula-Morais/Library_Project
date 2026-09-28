@@ -7,39 +7,42 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 public class BooksController : Controller
 {
-    private readonly IRepository _repository;
-    public BooksController(IRepository repository)
+    private readonly IBookRepository _bookRepository;
+    private readonly ICategoryRepository _categoryRepository;
+
+    public BooksController(IBookRepository bookRepository, ICategoryRepository categoryRepository)
     {
-        _repository = repository;
+        _bookRepository = bookRepository;
+        _categoryRepository = categoryRepository;
     }
 
     // GET: BOOKS
     public IActionResult Index()    
     {
-        return View(_repository.GetBooks());
+        return View(_bookRepository.GetAll());
     }
 
     // GET: BOOKS/Details/5
-    public IActionResult Details(int? id)
+    public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
         {
             return NotFound();
         }
 
-        var book = _repository.GetBook(id.Value);
+        var book = await _bookRepository.GetBookWithCategoryAsync(id.Value);
         if (book == null)
         {
             return NotFound();
         }
-
+        
         return View(book);
     }
 
     // GET: BOOKS/Create
     public IActionResult Create()
     {
-        ViewBag.CategoryId = new SelectList(_repository.GetCategories(), "Id", "Name");
+        ViewBag.CategoryId = _categoryRepository.GetComBoxCategories();
         return View();
     }
 
@@ -53,16 +56,15 @@ public class BooksController : Controller
         ModelState.Remove("Category");
         if (ModelState.IsValid)
         {
-            _repository.AddBook(book);
-            await _repository.SaveAllAsync();
+            await _bookRepository.CreateAsync(book);
             return RedirectToAction(nameof(Index));
         }
-        ViewBag.CategoryId = new SelectList(_repository.GetCategories(), "Id", "Name", book.CategoryId);
+        ViewBag.CategoryId = _categoryRepository.GetComBoxCategories();
         return View(book);
     }
 
     // GET: BOOKS/Edit/5
-    public IActionResult Edit(int? id)
+    public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
         {
@@ -70,12 +72,20 @@ public class BooksController : Controller
         }
 
         //ver na tabela se o id existe
-        var book = _repository.GetBook(id.Value);
+        var book = await _bookRepository.GetByIdAsync(id.Value);
         if (book == null)
         {
             return NotFound();
         }
-        ViewBag.CategoryId = new SelectList(_repository.GetCategories(), "Id", "Name", book.CategoryId);
+
+        var categories = _categoryRepository.GetComBoxCategories().ToList();
+        var selectedItem = categories.FirstOrDefault(c => c.Value == book.CategoryId.ToString());
+        if(selectedItem != null)
+        {
+            selectedItem.Selected = true;
+        }
+
+        ViewBag.CategoryId = categories;
         return View(book);
     }
 
@@ -96,12 +106,11 @@ public class BooksController : Controller
         {
             try
             {
-                _repository.UpdataBook(book);
-                await _repository.SaveAllAsync();
+                await _bookRepository.UpdateAsync(book);
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!_repository.BookExists(book.Id))
+                if (!await _bookRepository.ExistAsync(book.Id))
                 {
                     return NotFound();
                 }
@@ -112,19 +121,26 @@ public class BooksController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
-        ViewBag.CategoryId = new SelectList(_repository.GetCategories(), "Id", "Name", book.CategoryId);
+        var categories = _categoryRepository.GetComBoxCategories().ToList();
+        var selectedItem = categories.FirstOrDefault(c => c.Value == book.CategoryId.ToString());
+        if (selectedItem != null)
+        {
+            selectedItem.Selected = true;
+        }
+
+        ViewBag.CategoryId = categories;
         return View(book);
     }
 
     // GET: BOOKS/Delete/5
-    public IActionResult Delete(int? id)
+    public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
         {
             return NotFound();
         }
 
-        var book = _repository.GetBook(id.Value);
+        var book = await _bookRepository.GetBookWithCategoryAsync(id.Value);
         if (book == null)
         {
             return NotFound();
@@ -138,13 +154,12 @@ public class BooksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var book = _repository.GetBook(id);
+        var book = await _bookRepository.GetByIdAsync(id);
         if (book != null)
         {
-            _repository.RemoveBook(book);
+            await _bookRepository.DeleteAsync(book);
         }
 
-        await _repository.SaveAllAsync();
         return RedirectToAction(nameof(Index));
     }
 }

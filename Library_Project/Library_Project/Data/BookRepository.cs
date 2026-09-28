@@ -1,0 +1,29 @@
+﻿using Library_Project.Data.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Library_Project.Data
+{
+    public class BookRepository : GenericRepository<Book>, IBookRepository
+    {
+        private readonly DataContext _context;
+
+        public BookRepository(DataContext context) : base(context)
+        {
+            _context = context;
+        }
+
+        public IQueryable<Book> GetAllWithCategory()
+        {
+            return _context.Books
+                .Include(b => b.Category)
+                .AsNoTracking();
+        }
+
+        public async Task<Book> GetBookWithCategoryAsync(int id)
+        {
+            return await _context.Books
+                .Include(b => b.Category)
+                .FirstOrDefaultAsync(b => b.Id == id);
+        }
+    }
+}

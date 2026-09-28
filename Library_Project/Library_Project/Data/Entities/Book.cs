@@ -3,7 +3,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Library_Project.Data.Entities
 {
-    public class Book
+    public class Book: IEntity
     {
         public int Id { get; set; }
 
