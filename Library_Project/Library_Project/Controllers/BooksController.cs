@@ -4,22 +4,26 @@ using Microsoft.EntityFrameworkCore;
 using Library_Project.Data.Entities;
 using Library_Project.Data;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Library_Project.Helpers;
 
 public class BooksController : Controller
 {
     private readonly IBookRepository _bookRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly IUserHelper _userHelper;
 
-    public BooksController(IBookRepository bookRepository, ICategoryRepository categoryRepository)
+    public BooksController(IBookRepository bookRepository, ICategoryRepository categoryRepository,
+        IUserHelper userHelper)
     {
         _bookRepository = bookRepository;
         _categoryRepository = categoryRepository;
+        _userHelper = userHelper;
     }
 
     // GET: BOOKS
     public IActionResult Index()    
     {
-        return View(_bookRepository.GetAll());
+        return View(_bookRepository.GetAll().OrderBy(b => b.Title));
     }
 
     // GET: BOOKS/Details/5
@@ -56,6 +60,8 @@ public class BooksController : Controller
         ModelState.Remove("Category");
         if (ModelState.IsValid)
         {
+            //TODO: modificar para o user que estiver logado
+            book.User = await _userHelper.GetUserByEmailAsync("ap.almeidapm@gmail.com");
             await _bookRepository.CreateAsync(book);
             return RedirectToAction(nameof(Index));
         }
@@ -106,6 +112,8 @@ public class BooksController : Controller
         {
             try
             {
+                //TODO: Modificar para o user que tiver logado
+                book.User = await _userHelper.GetUserByEmailAsync("ap.almeidapm@gmail.com");
                 await _bookRepository.UpdateAsync(book);
             }
             catch (DbUpdateConcurrencyException)

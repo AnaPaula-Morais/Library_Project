@@ -1,4 +1,6 @@
 ﻿using Library_Project.Data.Entities;
+using Library_Project.Helpers;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Library_Project.Data
@@ -6,16 +8,37 @@ namespace Library_Project.Data
     public class SeedDb
     {
         private readonly DataContext _context;
+        private readonly IUserHelper _userHelper;
         private readonly Random _random;
-        public SeedDb(DataContext context)
+        public SeedDb(DataContext context, IUserHelper userHelper)
         {
             _context = context;
+            _userHelper = userHelper;
             _random = new Random();
         }
 
         public async Task SeedAsync()
         {
             await _context.Database.MigrateAsync();
+
+            var user = await _userHelper.GetUserByEmailAsync("ap.almeidapm@gmail.com");
+            if(user == null)
+            {
+                user = new User
+                {
+                    FirstName = "Ana",
+                    LastName = "Morais",
+                    Email = "ap.almeidapm@gmail.com",
+                    UserName = "ap.almeidapm@gmail.com",
+                    PhoneNumber = "846374837"
+                };
+
+                var result = await _userHelper.AddUserAsync(user, "123456");
+                if(result != IdentityResult.Success)
+                {
+                    throw new InvalidOperationException("Could not create the user in seeder");
+                }
+            }
 
             if (!_context.Categories.Any())
             {
@@ -24,7 +47,7 @@ namespace Library_Project.Data
 
             if (!_context.Books.Any())
             {
-                await SeedBooksAsync();
+                await SeedBooksAsync(user);
             }
         }
 
@@ -42,10 +65,10 @@ namespace Library_Project.Data
             await _context.SaveChangesAsync();
         }
 
-        private async Task SeedBooksAsync()
+        private async Task SeedBooksAsync(User user)
         {
             var romance = await _context.Categories.FirstOrDefaultAsync(c => c.Name == "Romance");
-            var ficcao = await _context.Categories.FirstOrDefaultAsync(c => c.Name == "Fição");
+            var ficcao = await _context.Categories.FirstOrDefaultAsync(c => c.Name == "Ficção");
 
             _context.Books.Add(new Book
             {
@@ -54,7 +77,8 @@ namespace Library_Project.Data
                 Publisher = "Record",
                 YearOfPublication = 1938,
                 Stock = 5,
-                Category = romance 
+                Category = romance,
+                User = user
             });
 
             _context.Books.Add(new Book
@@ -64,7 +88,8 @@ namespace Library_Project.Data
                 Publisher = "Dom Quixote",
                 YearOfPublication = 1967,
                 Stock = 3,
-                Category = romance
+                Category = romance,
+                User = user
             });
 
             await _context.SaveChangesAsync();
