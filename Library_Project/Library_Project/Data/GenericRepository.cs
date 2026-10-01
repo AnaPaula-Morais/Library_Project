@@ -18,7 +18,7 @@ namespace Library_Project.Data
             await SaveAllAsync();
         }
 
-        private async Task<bool> SaveAllAsync()
+        public async Task<bool> SaveAllAsync()
         {
             return await _context.SaveChangesAsync() > 0;
         }

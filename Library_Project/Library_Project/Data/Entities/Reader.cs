@@ -6,7 +6,7 @@ namespace Library_Project.Data.Entities
     {
         Student, Teacher, General
     }
-    public class Reader
+    public class Reader:IEntity
     {
         public int Id { get; set; }
 

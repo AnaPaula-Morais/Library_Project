@@ -1,0 +1,162 @@
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Library_Project.Data.Entities;
+using Library_Project.Data;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+public class ReadersController : Controller
+{
+    private readonly IReaderRepository _readerRepository;
+
+    public ReadersController(IReaderRepository readerRepository)
+    {
+        _readerRepository = readerRepository;
+    }
+
+    // GET: READERS
+    public async Task<IActionResult> Index()    
+    {
+        return View(await _readerRepository.GetAll().OrderBy(r => r.Name).ToListAsync());
+    }
+
+    // GET: READERS/Details/5
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        var reader = await _readerRepository.GetByIdAsync(id.Value);
+        if (reader == null)
+        {
+            return NotFound();
+        }
+
+        return View(reader);
+    }
+
+    // GET: READERS/Create
+    public IActionResult Create()
+    {
+        PopulateTypeReaderViewBag();
+        return View();
+    }
+
+    // POST: READERS/Create
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("Id,Name,Contact,EmailAddress,Type")] Reader reader)
+    {
+        if (ModelState.IsValid)
+        {
+            await _readerRepository.CreateAsync(reader);
+            return RedirectToAction(nameof(Index));
+        }
+        PopulateTypeReaderViewBag();
+        return View(reader);
+    }
+
+    private void PopulateTypeReaderViewBag()
+    {
+        ViewBag.TypeReader = Enum.GetValues(typeof(TypeReader))
+            .Cast<TypeReader>()
+            .Select(t => new SelectListItem
+            {
+                Value = t.ToString(),
+                Text = t.ToString()
+            })
+            .ToList();
+    }
+
+    // GET: READERS/Edit/5
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        var reader = await _readerRepository.GetByIdAsync(id.Value);
+        if (reader == null)
+        {
+            return NotFound();
+        }
+        return View(reader);
+    }
+
+    // POST: READERS/Edit/5
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Contact,EmailAddress,Type")] Reader reader)
+    {
+        if (id != reader.Id)
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                await _readerRepository.UpdateAsync(reader);
+                await _readerRepository.SaveAllAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!ReaderExists(reader.Id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+            return RedirectToAction(nameof(Index));
+        }
+        return View(reader);
+    }
+
+    // GET: READERS/Delete/5
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        var reader = await _readerRepository.GetByIdAsync(id.Value);
+        if (reader == null)
+        {
+            return NotFound();
+        }
+
+        return View(reader);
+    }
+
+    // POST: READERS/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int? id)
+    {
+        var reader = await _readerRepository.GetByIdAsync(id.Value);
+        if (reader != null)
+        {
+            await _readerRepository.DeleteAsync(reader);
+        }
+
+        await _readerRepository.SaveAllAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    private bool ReaderExists(int? id)
+    {
+        return _readerRepository.GetAll().Any(r => r.Id == id);
+    }
+}

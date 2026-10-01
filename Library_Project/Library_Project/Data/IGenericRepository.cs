@@ -12,6 +12,8 @@
 
         Task DeleteAsync(T entity);
 
+        Task<bool> SaveAllAsync();
+
         Task<bool> ExistAsync(int id);
     }
 }
