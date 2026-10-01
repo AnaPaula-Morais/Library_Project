@@ -18,8 +18,9 @@ namespace Library_Project.Data.Entities
         [RegularExpression(@"^\+?[0-9]{9,15}$", ErrorMessage = "Invalid phone number.")]
         public int Contact { get; set; }
 
+        [Display(Name = "Email Address")]
         [MaxLength(100, ErrorMessage = "The field {0} only can contain {1} characters.")]
-        public string Address { get; set; }
+        public string EmailAddress { get; set; }
 
         public TypeReader Type { get; set; }
 
