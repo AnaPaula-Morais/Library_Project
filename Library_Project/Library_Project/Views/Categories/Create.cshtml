@@ -4,25 +4,32 @@
     ViewData["Title"] = "Create";
 }
 
-<h1>Create Categories</h1>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0 fw-bold">New Category</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">                      
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label fw-semibold">Name</label>
+                            <input asp-for="Name" class="form-control" placeholder="Enter the category name" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
 
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
+                        <div class="form-group">
+                            <input type="submit" value="Create" class="btn btn-primary" />
+                            <a asp-action="Index" class="btn btn-success"> <i class="fa fa-arrow-left"></i>Back to List</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-            </br>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-success"> <i class="fa fa-arrow-left"></i>Back to List</a>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
