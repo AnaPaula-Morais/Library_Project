@@ -5,6 +5,7 @@ namespace Library_Project.Data
 {
     public interface ICategoryRepository:IGenericRepository<Category>
     {
-        IEnumerable<SelectListItem> GetComBoxCategories();
+        IEnumerable<SelectListItem> GetComboBoxCategories();
+
     }
 }

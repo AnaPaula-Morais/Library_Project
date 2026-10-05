@@ -1,4 +1,5 @@
 ﻿using Library_Project.Data.Entities;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace Library_Project.Data
@@ -24,6 +25,17 @@ namespace Library_Project.Data
             return await _context.Books
                 .Include(b => b.Category)
                 .FirstOrDefaultAsync(b => b.Id == id);
+        }
+
+        public IEnumerable<SelectListItem> GetComboBoxBooks()
+        {
+            var books = _context.Books.ToList();
+
+            return books.Select(b => new SelectListItem
+            {
+                Text = b.Title,
+                Value = b.Id.ToString()
+            });
         }
     }
 }

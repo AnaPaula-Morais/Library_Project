@@ -46,7 +46,7 @@ public class BooksController : Controller
     // GET: BOOKS/Create
     public IActionResult Create()
     {
-        ViewBag.CategoryId = _categoryRepository.GetComBoxCategories();
+        ViewBag.CategoryId = _categoryRepository.GetComboBoxCategories();
         return View();
     }
 
@@ -65,7 +65,7 @@ public class BooksController : Controller
             await _bookRepository.CreateAsync(book);
             return RedirectToAction(nameof(Index));
         }
-        ViewBag.CategoryId = _categoryRepository.GetComBoxCategories();
+        ViewBag.CategoryId = _categoryRepository.GetComboBoxCategories();
         return View(book);
     }
 
@@ -84,7 +84,7 @@ public class BooksController : Controller
             return NotFound();
         }
 
-        var categories = _categoryRepository.GetComBoxCategories().ToList();
+        var categories = _categoryRepository.GetComboBoxCategories().ToList();
         var selectedItem = categories.FirstOrDefault(c => c.Value == book.CategoryId.ToString());
         if(selectedItem != null)
         {
@@ -129,7 +129,7 @@ public class BooksController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
-        var categories = _categoryRepository.GetComBoxCategories().ToList();
+        var categories = _categoryRepository.GetComboBoxCategories().ToList();
         var selectedItem = categories.FirstOrDefault(c => c.Value == book.CategoryId.ToString());
         if (selectedItem != null)
         {

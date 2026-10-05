@@ -1,4 +1,5 @@
 ﻿using Library_Project.Data.Entities;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Library_Project.Data
 {
@@ -7,5 +8,8 @@ namespace Library_Project.Data
         Task<Book> GetBookWithCategoryAsync(int id);
 
         IQueryable<Book> GetAllWithCategory();
+
+        IEnumerable<SelectListItem> GetComboBoxBooks();
+
     }
 }

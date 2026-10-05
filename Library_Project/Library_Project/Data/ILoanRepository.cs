@@ -1,0 +1,12 @@
+﻿using Library_Project.Data.Entities;
+
+namespace Library_Project.Data
+{
+    public interface ILoanRepository:IGenericRepository<Loan>
+    {
+        Task<Loan> GetByIdAsync(int id);
+        Task<bool> ExistAsync(int id);
+        IQueryable<Loan> GetAllWithBookAndReader();
+
+    }
+}

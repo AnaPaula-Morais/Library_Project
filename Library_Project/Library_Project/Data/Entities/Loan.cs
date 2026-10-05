@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Library_Project.Data.Entities
 {
-    public class Loan
+    public class Loan : IEntity
     {
         public int Id { get; set; }
 

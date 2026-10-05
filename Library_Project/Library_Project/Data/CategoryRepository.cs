@@ -12,7 +12,7 @@ namespace Library_Project.Data
             _context = context;
         }
 
-        public IEnumerable<SelectListItem> GetComBoxCategories()
+        public IEnumerable<SelectListItem> GetComboBoxCategories()
         {
             var list = _context.Categories.Select(c => new SelectListItem
             {

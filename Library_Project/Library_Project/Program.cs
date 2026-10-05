@@ -31,6 +31,7 @@ builder.Services.AddScoped<IUserHelper, UserHelper>();
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IReaderRepository, ReaderRepository>();
+builder.Services.AddScoped<ILoanRepository, LoanRepository>();
 
 var app = builder.Build();
 
@@ -61,7 +62,7 @@ app.Run();
 void RunSeeding(WebApplication app)
 {
     var scopeFactory = app.Services.GetService<IServiceScopeFactory>();
-    using(var scope = scopeFactory.CreateScope())
+    using (var scope = scopeFactory.CreateScope())
     {
         var seeder = scope.ServiceProvider.GetService<SeedDb>();
         seeder.SeedAsync().Wait();
