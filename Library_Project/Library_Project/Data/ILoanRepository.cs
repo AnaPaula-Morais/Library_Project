@@ -7,6 +7,7 @@ namespace Library_Project.Data
         Task<Loan> GetByIdAsync(int id);
         Task<bool> ExistAsync(int id);
         IQueryable<Loan> GetAllWithBookAndReader();
+        Task<IEnumerable<Loan>> GetByReaderIdAsync(int readerId);
 
     }
 }

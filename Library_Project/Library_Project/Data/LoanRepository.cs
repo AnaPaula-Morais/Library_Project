@@ -33,6 +33,15 @@ namespace Library_Project.Data
                 .AsNoTracking();
         }
 
+        public async Task<IEnumerable<Loan>> GetByReaderIdAsync(int readerId)
+        {
+            return await _context.Loans
+                .Include(l => l.Book)
+                .Include(l => l.Reader)
+                .Where(l => l.Reader.Id == readerId)
+                .ToListAsync();
+        }
+
     }
     
 }
