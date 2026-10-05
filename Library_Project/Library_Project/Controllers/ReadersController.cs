@@ -85,6 +85,7 @@ public class ReadersController : Controller
         {
             return NotFound();
         }
+        PopulateTypeReaderViewBag();
         return View(reader);
     }
 
@@ -120,6 +121,7 @@ public class ReadersController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        PopulateTypeReaderViewBag();
         return View(reader);
     }
 
