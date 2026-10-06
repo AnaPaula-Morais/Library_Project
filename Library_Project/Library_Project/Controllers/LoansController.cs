@@ -56,12 +56,33 @@ public class LoansController : Controller
     {
         if (ModelState.IsValid)
         {
-            await _loanRepository.CreateAsync(loan);
-            return RedirectToAction(nameof(Index));
+            bool success = await _loanRepository.CreateLoanWithStockUpdateAsync(loan);
+            if (success)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError("", "Failed to create loan. The book may not be available.");
         }
         ViewBag.BookId = _bookRepository.GetComboBoxBooks();
         ViewBag.ReaderId = _readerRepository.GetComboBoxReaders();
         return View(loan);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Return(int id)
+    {
+        bool success = await _loanRepository.RegisterReturnAsync(id);
+        if (!success)
+        {
+            TempData["ErrorMessage"] = "Failed to register return. The loan may not exist or has already been returned.";
+        }
+        else
+        {
+            TempData["SuccessMessage"] = "Return registered successfully.";
+        }
+
+        return RedirectToAction(nameof(Index));
     }
 
     // GET: LOANS/Edit/5
@@ -87,7 +108,7 @@ public class LoansController : Controller
             selectedItemBook.Selected = true;
         }
         var selectedItemReader = readers.FirstOrDefault(r => r.Value == loan.ReaderId.ToString());
-        if(selectedItemReader != null)
+        if (selectedItemReader != null)
         {
             selectedItemReader.Selected = true;
         }
@@ -97,7 +118,7 @@ public class LoansController : Controller
     }
 
 
-// POST: LOANS/Edit/5
+    // POST: LOANS/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? id, [Bind("Id,LoanDate,ReturnPeriod,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
@@ -144,8 +165,8 @@ public class LoansController : Controller
         return View(loan);
     }
 
-// GET: LOANS/Delete/5
-public async Task<IActionResult> Delete(int? id)
+    // GET: LOANS/Delete/5
+    public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
         {

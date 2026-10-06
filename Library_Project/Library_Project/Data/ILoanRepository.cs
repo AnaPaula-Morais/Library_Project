@@ -9,5 +9,8 @@ namespace Library_Project.Data
         IQueryable<Loan> GetAllWithBookAndReader();
         Task<IEnumerable<Loan>> GetByReaderIdAsync(int readerId);
 
+        Task<bool> CreateLoanWithStockUpdateAsync(Loan loan);
+        Task<bool> RegisterReturnAsync(int loanId);
+
     }
 }

@@ -42,6 +42,44 @@ namespace Library_Project.Data
                 .ToListAsync();
         }
 
+        public async Task<bool> CreateLoanWithStockUpdateAsync(Loan loan)
+        {
+            var book = await _context.Books.FindAsync(loan.BookId);
+
+            if (book == null || book.Stock <= 0)
+            {
+                return false;
+            }
+
+            loan.LoanDate = DateTime.Now;
+            loan.Returned = false;
+
+             _context.Books.Update(book);
+
+            return true;
+        }
+
+        public async Task<bool> RegisterReturnAsync(int loanId)
+        {
+            var loan = await _context.Loans
+                .Include(l => l.Book)
+                .FirstOrDefaultAsync(l => l.Id == loanId);
+
+            if (loan == null || loan.Returned)
+            {
+                return false;
+            }
+            loan.Returned = true;
+
+            if (loan.Book != null)
+            {
+                loan.Book.Stock += 1;
+                _context.Books.Update(loan.Book);
+            }
+            _context.Loans.Update(loan);
+            return true;
+        }
+
     }
     
 }
