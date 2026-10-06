@@ -4,71 +4,129 @@
     ViewData["Title"] = "Edit";
 }
 
-<h1>Edit</h1>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h4 class="mb-0 fw-bold">Edit Loan</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        <input type="hidden" asp-for="Id" />
 
-<h4>Loan</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="LoanDate" class="control-label"></label>
-                <input asp-for="LoanDate" class="form-control" />
-                <span asp-validation-for="LoanDate" class="text-danger"></span>
+                        <div class="mb-3">
+                            <label asp-for="LoanDate" class="form-label fw-semibold">Loan Date</label>
+                            <input asp-for="LoanDate" class="form-control" placeholder="Enter the loan date" />
+                            <span asp-validation-for="LoanDate" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="ReturnPeriod" class="form-label fw-semibold">Returned Period</label>
+                                <input asp-for="ReturnPeriod" class="form-control" placeholder="Returned Period" />
+                                <span asp-validation-for="ReturnPeriod" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+
+                            <div class="col-md-4">
+                                <label asp-for="BookId" class="form-label fw-semibold">Book</label>
+                                <select asp-for="BookId" class="form-select" asp-items="ViewBag.BookId">
+                                    <option value="">Select a book...</option>
+                                </select>
+                                <span asp-validation-for="BookId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="ReaderId" class="form-label fw-semibold">Reader</label>
+                                <select asp-for="ReaderId" class="form-select" asp-items="ViewBag.ReaderId">
+                                    <option value="">Select a reader...</option>
+                                </select>
+                                <span asp-validation-for="ReaderId" class="text-danger small"></span>
+                            </div>
+
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="form-group">
+                                <label asp-for="Returned" class="control-label"></label>
+                                <input asp-for="Returned" class="form-check-input" />
+                                <span asp-validation-for="Returned" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="col-md-6">
+                                    <label asp-for="Fee" class="form-label fw-semibold">Fee</label>
+                                    <input asp-for="Fee" class="form-control" placeholder="Fee" />
+                                    <span asp-validation-for="Fee" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="FeePaid" class="control-label"></label>
+                                <input asp-for="FeePaid" class="form-check-input" />
+                                <span asp-validation-for="FeePaid" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-warning fw-bold">Save</button>
+                            <a asp-action="Index" class="btn btn-success"> <i class="fa fa-arrow-left"></i>Back to List</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="ReturnPeriod" class="control-label"></label>
-                <input asp-for="ReturnPeriod" class="form-control" />
-                <span asp-validation-for="ReturnPeriod" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Book" class="control-label"></label>
-                <input asp-for="Book" class="form-control" />
-                <span asp-validation-for="Book" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="BookId" class="control-label"></label>
-                <input asp-for="BookId" class="form-control" />
-                <span asp-validation-for="BookId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Reader" class="control-label"></label>
-                <input asp-for="Reader" class="form-control" />
-                <span asp-validation-for="Reader" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ReaderId" class="control-label"></label>
-                <input asp-for="ReaderId" class="form-control" />
-                <span asp-validation-for="ReaderId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Returned" class="control-label"></label>
-                <input asp-for="Returned" class="form-check-input" />
-                <span asp-validation-for="Returned" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Fee" class="control-label"></label>
-                <input asp-for="Fee" class="form-control" />
-                <span asp-validation-for="Fee" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="FeePaid" class="control-label"></label>
-                <input asp-for="FeePaid" class="form-check-input" />
-                <span asp-validation-for="FeePaid" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+		$(document).ready(function () {
+			const dailyFeeRate = 0.50;
+			$('#Returned').change(function () {
+				if ($(this).is(':checked')) {
+					const loanDate = new Date($('#LoanDate').val());
+					const returnPeriod = parseInt($('#ReturnPeriod').val());
+					
+                    if(loanDate){
+                        const loanDate = new Date(loanDate);
+
+                        const = dueDate = new Date(loanDate);
+		                dueDate.setDate(dueDate.getDate() + returnPeriod);
+
+		                const today = new Date();
+		                today.setHours(0, 0, 0, 0); 
+		                dueDate.setHours(0, 0, 0, 0); 
+
+						if (today > dueDate){
+
+		                const diffTime = today - dueDate;
+						const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        
+						const calculatedFee = diffDays * dailyFeeRate;
+						$('#Fee').val(calculatedFee.toFixed(2));
+                        
+                    }
+                    else
+                    {
+						$('#Fee').val(0);
+                    }
+                }
+                else
+                {
+					$('#Fee').val(0);
+
+                }
+			});
+		});
+    </script>
 }
+
+

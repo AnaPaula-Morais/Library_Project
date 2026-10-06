@@ -28,6 +28,7 @@ builder.Services.AddDbContext<DataContext>(cfg =>
 });
 builder.Services.AddTransient<SeedDb>();
 builder.Services.AddScoped<IUserHelper, UserHelper>();
+builder.Services.AddScoped<IImageHelper, ImageHelper>();
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IReaderRepository, ReaderRepository>();

@@ -130,6 +130,22 @@ public class LoansController : Controller
 
         if (ModelState.IsValid)
         {
+            if (loan.Returned)
+            {
+                DateTime dueDate = loan.LoanDate.AddDays(loan.ReturnPeriod);
+                DateTime today = DateTime.Today;
+
+                if(today > dueDate.Date)
+                {
+                    int dalayDays = (today - dueDate.Date).Days;
+                    decimal dailyFeeRates = 0.50m;
+                    loan.Fee = dalayDays * dailyFeeRates;
+                }
+                else
+                {
+                    loan.Fee = 0;
+                }
+            }
             try
             {
                 await _loanRepository.UpdateAsync(loan);
