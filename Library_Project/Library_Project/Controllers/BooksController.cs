@@ -1,11 +1,12 @@
 
+using Library_Project.Data;
+using Library_Project.Data.Entities;
+using Library_Project.Helpers;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Library_Project.Data.Entities;
-using Library_Project.Data;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Library_Project.Helpers;
 
+[Authorize]
 public class BooksController : Controller
 {
     private readonly IBookRepository _bookRepository;
@@ -21,7 +22,7 @@ public class BooksController : Controller
     }
 
     // GET: BOOKS
-    public IActionResult Index()    
+    public IActionResult Index()
     {
         return View(_bookRepository.GetAll().OrderBy(b => b.Title));
     }
@@ -39,7 +40,7 @@ public class BooksController : Controller
         {
             return NotFound();
         }
-        
+
         return View(book);
     }
 
@@ -86,7 +87,7 @@ public class BooksController : Controller
 
         var categories = _categoryRepository.GetComboBoxCategories().ToList();
         var selectedItem = categories.FirstOrDefault(c => c.Value == book.CategoryId.ToString());
-        if(selectedItem != null)
+        if (selectedItem != null)
         {
             selectedItem.Selected = true;
         }
