@@ -1,5 +1,7 @@
-﻿using Library_Project.Helpers;
+﻿using Library_Project.Data.Entities;
+using Library_Project.Helpers;
 using Library_Project.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Library_Project.Controllers
@@ -15,7 +17,7 @@ namespace Library_Project.Controllers
 
         public IActionResult Login()
         {
-            if(User.Identity.IsAuthenticated)
+            if (User.Identity.IsAuthenticated)
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -32,7 +34,7 @@ namespace Library_Project.Controllers
             var result = await _userHelper.LoginAsync(model);
             if (result.Succeeded)
             {
-                if(this.Request.Query.Keys.Contains("ReturnUrl"))
+                if (this.Request.Query.Keys.Contains("ReturnUrl"))
                 {
                     return Redirect(this.Request.Query["ReturnUrl"].First());
                 }
@@ -45,6 +47,56 @@ namespace Library_Project.Controllers
         {
             await _userHelper.LogoutAsync();
             return RedirectToAction("Index", "Home");
+        }
+
+        public IActionResult Register()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Register(RegisterNewUserViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _userHelper.GetUserByEmailAsync(model.Username);
+                if (user == null)
+                {
+                    user = new User
+                    {
+                        FirstName = model.FirstName,
+                        LastName = model.LastName,
+                        Email = model.Username,
+                        UserName = model.Username
+                    };
+
+                    var result = await _userHelper.AddUserAsync(user, model.Password);
+                    if (result != IdentityResult.Success)
+                    {
+                        ModelState.AddModelError(string.Empty, "The user could not be created.");
+                        return View(model);
+                    }
+
+                    var loginViewModel = new LoginViewModel
+                    {
+                        Username = model.Username,
+                        Password = model.Password,
+                        RememberMe = false
+                    };
+
+                    var result2 = await _userHelper.LoginAsync(loginViewModel);
+                    if (result2.Succeeded)
+                    {
+                        return RedirectToAction("Index", "Home");
+                    }
+
+                    ModelState.AddModelError(string.Empty, "The user could not be logged in.");
+                    
+                }
+
+                
+            }
+            return View(model);
         }
     }
 }

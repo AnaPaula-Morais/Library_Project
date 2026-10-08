@@ -61,8 +61,7 @@ public class BooksController : Controller
         ModelState.Remove("Category");
         if (ModelState.IsValid)
         {
-            //TODO: modificar para o user que estiver logado
-            book.User = await _userHelper.GetUserByEmailAsync("ap.almeidapm@gmail.com");
+            book.User = await _userHelper.GetUserByEmailAsync(this.User.Identity.Name);
             await _bookRepository.CreateAsync(book);
             return RedirectToAction(nameof(Index));
         }
@@ -113,8 +112,7 @@ public class BooksController : Controller
         {
             try
             {
-                //TODO: Modificar para o user que tiver logado
-                book.User = await _userHelper.GetUserByEmailAsync("ap.almeidapm@gmail.com");
+                book.User = await _userHelper.GetUserByEmailAsync(this.User.Identity.Name);
                 await _bookRepository.UpdateAsync(book);
             }
             catch (DbUpdateConcurrencyException)

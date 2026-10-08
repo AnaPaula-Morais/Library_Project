@@ -8,6 +8,5 @@ namespace Library_Project.Data.Entities
 
         public string LastName { get; set; }
 
-
     }
 }
