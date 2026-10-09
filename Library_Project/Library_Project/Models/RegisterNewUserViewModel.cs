@@ -25,7 +25,7 @@ namespace Library_Project.Models
         [Display(Name = "Confirm Password")]
         public string ConfirmPassword { get; set; }
 
-       
+     
 
     }
 }
