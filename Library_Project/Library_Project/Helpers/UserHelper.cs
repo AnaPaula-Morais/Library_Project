@@ -8,15 +8,24 @@ namespace Library_Project.Helpers
     {
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
+        private readonly RoleManager<IdentityRole> _roleManeger;
 
-        public UserHelper(UserManager<User> userManager, SignInManager<User> signInManager)
+        public UserHelper(UserManager<User> userManager, 
+            SignInManager<User> signInManager,
+            RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _roleManeger = roleManager;
         }
         public async Task<IdentityResult> AddUserAsync(User user, string password)
         {
             return await _userManager.CreateAsync(user, password);
+        }
+
+        public async Task AddUserToRoleAsync(User user, string roleName)
+        {
+            await _userManager.AddToRoleAsync(user, roleName);
         }
 
         public async Task<IdentityResult> ChangePasswordAsync(
@@ -27,9 +36,26 @@ namespace Library_Project.Helpers
             return await _userManager.ChangePasswordAsync(user, oldPassword, NewPassword);
         }
 
+        public async Task CheckRoleAsync(string roleName)
+        {
+            var roleExists = await _roleManeger.RoleExistsAsync(roleName);
+            if (!roleExists)
+            {
+                await _roleManeger.CreateAsync(new IdentityRole
+                {
+                    Name = roleName
+                });
+            }
+        }
+
         public async Task<User> GetUserByEmailAsync(string email)
         {
             return await _userManager.FindByEmailAsync(email);
+        }
+
+        public async Task<bool> IsUserInRoleAsync(User user, string roleName)
+        {
+            return await _userManager.IsInRoleAsync(user, roleName);
         }
 
         public async Task<SignInResult> LoginAsync(LoginViewModel model)
