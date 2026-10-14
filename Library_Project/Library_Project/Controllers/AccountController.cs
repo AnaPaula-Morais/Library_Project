@@ -1,6 +1,8 @@
-﻿using Library_Project.Data.Entities;
+﻿using AspNetCoreGeneratedDocument;
+using Library_Project.Data.Entities;
 using Library_Project.Helpers;
 using Library_Project.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -77,6 +79,9 @@ namespace Library_Project.Controllers
                         ModelState.AddModelError(string.Empty, "The user could not be created.");
                         return View(model);
                     }
+
+
+                    await _userHelper.AddUserToRoleAsync(user, "Reader");
 
                     var loginViewModel = new LoginViewModel
                     {
@@ -166,6 +171,47 @@ namespace Library_Project.Controllers
                 {
                     this.ModelState.AddModelError(string.Empty, "User not found");
                 }
+            }
+            return View(model);
+        }
+
+        [Authorize(Roles = "Admin")]
+        public IActionResult CreateEmployee()
+        {
+            return View();
+        }
+
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> CreateEmployee(RegisterNewUserViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _userHelper.GetUserByEmailAsync(model.Username);
+                if(user == null)
+                {
+                    user = new User
+                    {
+                        FirstName = model.FirstName,
+                        LastName = model.LastName,
+                        Email = model.Username,
+                        UserName = model.Username
+                    };
+
+                    var result = await _userHelper.AddUserAsync(user, model.Password);
+                    if(result != IdentityResult.Success)
+                    {
+                        ModelState.AddModelError(string.Empty, "It was not possible to create the employee.");
+                        return View(model);
+                    }
+
+                    await _userHelper.AddUserToRoleAsync(user, "Employee");
+                    TempData["SucessMessage"] = "Employee successfully created!";
+                    return RedirectToAction("Index", "Home");
+                }
+
+                ModelState.AddModelError(string.Empty, "This email is already registered.");
             }
             return View(model);
         }

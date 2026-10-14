@@ -89,7 +89,6 @@
     <div class="d-flex flex-grow-1">
         
         <aside class="app-sidebar p-3 d-flex flex-column shadow-sm">
-            <small class="text-uppercase text-muted fw-bold mb-2 px-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">Main Menu</small>
             <ul class="nav nav-pills flex-column mb-auto">
                 <li class="nav-item">
                     <a class="nav-link fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">
@@ -122,15 +121,15 @@
                     <hr class="my-3 text-muted" />
                     <small class="text-uppercase text-muted fw-bold mb-2 px-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">Admin</small>
                     <li class="nav-item">
-                        <a class="nav-link fw-semibold" asp-area="" asp-controller="Users" asp-action="Index">
-                            <i class="bi bi-person-gear me-2"></i> Users
+                        <a class="nav-link fw-semibold" asp-area="" asp-controller="Account" asp-action="CreateEmployee">
+                            <i class="bi bi-person-gear me-2"></i> Register Employee
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <!--<li class="nav-item">
                         <a class="nav-link fw-semibold" asp-area="" asp-controller="Roles" asp-action="Index">
                             <i class="bi bi-shield-lock me-2"></i>Roles
                         </a>
-                    </li>
+                    </li> -->
                 }
             </ul>
         </aside>
