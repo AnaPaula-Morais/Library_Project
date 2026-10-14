@@ -174,46 +174,5 @@ namespace Library_Project.Controllers
             }
             return View(model);
         }
-
-        [Authorize(Roles = "Admin")]
-        public IActionResult CreateEmployee()
-        {
-            return View();
-        }
-
-
-        [HttpPost]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> CreateEmployee(RegisterNewUserViewModel model)
-        {
-            if (ModelState.IsValid)
-            {
-                var user = await _userHelper.GetUserByEmailAsync(model.Username);
-                if(user == null)
-                {
-                    user = new User
-                    {
-                        FirstName = model.FirstName,
-                        LastName = model.LastName,
-                        Email = model.Username,
-                        UserName = model.Username
-                    };
-
-                    var result = await _userHelper.AddUserAsync(user, model.Password);
-                    if(result != IdentityResult.Success)
-                    {
-                        ModelState.AddModelError(string.Empty, "It was not possible to create the employee.");
-                        return View(model);
-                    }
-
-                    await _userHelper.AddUserToRoleAsync(user, "Employee");
-                    TempData["SucessMessage"] = "Employee successfully created!";
-                    return RedirectToAction("Index", "Home");
-                }
-
-                ModelState.AddModelError(string.Empty, "This email is already registered.");
-            }
-            return View(model);
-        }
     }
 }

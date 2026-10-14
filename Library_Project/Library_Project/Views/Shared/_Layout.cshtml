@@ -121,8 +121,13 @@
                     <hr class="my-3 text-muted" />
                     <small class="text-uppercase text-muted fw-bold mb-2 px-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">Admin</small>
                     <li class="nav-item">
-                        <a class="nav-link fw-semibold" asp-area="" asp-controller="Account" asp-action="CreateEmployee">
-                            <i class="bi bi-person-gear me-2"></i> Register Employee
+                        <a class="nav-link fw-semibold" asp-area="" asp-controller="Employees" asp-action="CreateEmployee">
+                            <i class="bi bi-person-gear me-2"></i>Register Employee
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" asp-area="" asp-controller="Employees" asp-action="Index">
+                            <i class="bi bi-list-check"></i> Employees
                         </a>
                     </li>
                     <!--<li class="nav-item">
