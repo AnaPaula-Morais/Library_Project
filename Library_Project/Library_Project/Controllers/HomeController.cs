@@ -1,19 +1,39 @@
 using System.Diagnostics;
+using Library_Project.Data;
 using Library_Project.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Library_Project.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly DataContext _context;
         private readonly ILogger<HomeController> _logger;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(DataContext context, ILogger<HomeController> logger)
         {
+            _context = context;
             _logger = logger;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
+        {
+            if (User.Identity.IsAuthenticated)
+            {
+                return RedirectToAction("Dashboard", "Home");
+            }
+
+            var books = await _context.Books
+                .Include(b => b.Category)
+                .ToListAsync();
+
+            return View(books);
+        }
+
+        [Authorize]
+        public IActionResult Dashboard()
         {
             return View();
         }
