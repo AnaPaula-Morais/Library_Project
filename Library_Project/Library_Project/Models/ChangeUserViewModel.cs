@@ -12,5 +12,15 @@ namespace Library_Project.Models
         [Display(Name = "Last Name")]
         public string LastName { get; set; }
 
+        [Display(Name = "Current Image")]
+        public string ImageUrl { get; set; }
+
+        [Display(Name = "New Image")]
+        public IFormFile ImageFile { get; set; }
+
+        public string ImageFullPath => string.IsNullOrEmpty(ImageUrl)
+           ? "/images/user/noImage.png"
+           : (ImageUrl.StartsWith("http") ? ImageUrl : $"/{ImageUrl.TrimStart('~', '/').Replace('\\', '/')}");
+
     }
 }

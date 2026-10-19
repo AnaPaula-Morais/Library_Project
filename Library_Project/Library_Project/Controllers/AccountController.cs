@@ -11,10 +11,12 @@ namespace Library_Project.Controllers
     public class AccountController : Controller
     {
         private readonly IUserHelper _userHelper;
+        private readonly IImageHelper _imageHelper;
 
-        public AccountController(IUserHelper userHelper)
+        public AccountController(IUserHelper userHelper, IImageHelper imageHelper)
         {
             _userHelper = userHelper;
+            _imageHelper = imageHelper;
         }
 
         //método usado para procurar um arquivo de exibição chamado Login.cshtml
@@ -113,6 +115,7 @@ namespace Library_Project.Controllers
             {
                 model.FirstName = user.FirstName;
                 model.LastName = user.LastName;
+                model.ImageUrl = user.ImageUrl;
             };
             return View(model);
         }
@@ -125,6 +128,12 @@ namespace Library_Project.Controllers
                 var user = await _userHelper.GetUserByEmailAsync(this.User.Identity.Name);
                 if(user != null)
                 {
+                    if(model.ImageFile != null)
+                    {
+                        var path = await _imageHelper.UploadImageAsync(model.ImageFile, "user");
+                        user.ImageUrl = path;
+                    }
+
                     user.FirstName = model.FirstName;
                     user.LastName = model.LastName;
                     var response = await _userHelper.UpdateUserAsync(user);
