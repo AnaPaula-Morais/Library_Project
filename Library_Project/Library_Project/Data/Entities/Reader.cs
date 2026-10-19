@@ -10,6 +10,9 @@ namespace Library_Project.Data.Entities
     {
         public int Id { get; set; }
 
+        public string UserId { get; set; }
+        public User User { get; set; }
+
         [Required]
         [MaxLength(200, ErrorMessage = "The field {0} can not exceed {1} characters length.")]
         public string Name { get; set; }
@@ -23,6 +26,8 @@ namespace Library_Project.Data.Entities
         public string EmailAddress { get; set; }
 
         public TypeReader Type { get; set; }
+
+
 
     }
 }

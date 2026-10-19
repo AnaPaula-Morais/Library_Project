@@ -1,11 +1,14 @@
 
+using Library_Project.Data;
+using Library_Project.Data.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Library_Project.Data.Entities;
-using Library_Project.Data;
 
+[Authorize(Roles = "Employee, Reader")]
 public class ReservationsController : Controller
 {
+    
     private readonly DataContext _context;
 
     public ReservationsController(DataContext context)

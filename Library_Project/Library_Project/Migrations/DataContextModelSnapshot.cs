@@ -144,7 +144,12 @@ namespace Library_Project.Migrations
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Readers");
                 });
@@ -419,6 +424,15 @@ namespace Library_Project.Migrations
                     b.Navigation("Book");
 
                     b.Navigation("Reader");
+                });
+
+            modelBuilder.Entity("Library_Project.Data.Entities.Reader", b =>
+                {
+                    b.HasOne("Library_Project.Data.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Library_Project.Data.Entities.Reservation", b =>

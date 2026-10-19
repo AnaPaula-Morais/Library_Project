@@ -1,7 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Library_Project.Models
 {
+    public enum TypeReader
+    {
+        Student, Teacher, General
+    }
     public class RegisterNewUserViewModel
     {
         [Required]
@@ -25,7 +30,7 @@ namespace Library_Project.Models
         [Display(Name = "Confirm Password")]
         public string ConfirmPassword { get; set; }
 
-     
+        public TypeReader TypeReader { get; set; }
 
     }
 }

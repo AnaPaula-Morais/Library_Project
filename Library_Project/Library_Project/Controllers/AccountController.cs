@@ -1,4 +1,5 @@
 ﻿using AspNetCoreGeneratedDocument;
+using Library_Project.Data;
 using Library_Project.Data.Entities;
 using Library_Project.Helpers;
 using Library_Project.Models;
@@ -13,10 +14,14 @@ namespace Library_Project.Controllers
         private readonly IUserHelper _userHelper;
         private readonly IImageHelper _imageHelper;
 
-        public AccountController(IUserHelper userHelper, IImageHelper imageHelper)
+        private readonly IReaderRepository _readerRepository;
+
+        public AccountController(IUserHelper userHelper, IImageHelper imageHelper,
+            IReaderRepository readerRepository)
         {
             _userHelper = userHelper;
             _imageHelper = imageHelper;
+            _readerRepository = readerRepository;
         }
 
         //método usado para procurar um arquivo de exibição chamado Login.cshtml
@@ -72,7 +77,7 @@ namespace Library_Project.Controllers
                         FirstName = model.FirstName,
                         LastName = model.LastName,
                         Email = model.Username,
-                        UserName = model.Username
+                        UserName = model.Username,
                     };
 
                     var result = await _userHelper.AddUserAsync(user, model.Password);
@@ -82,8 +87,18 @@ namespace Library_Project.Controllers
                         return View(model);
                     }
 
-
                     await _userHelper.AddUserToRoleAsync(user, "Reader");
+
+                    var reader = new Reader
+                    {
+                        UserId = user.Id,
+                        Name = $"{model.FirstName} {model.LastName}",
+                        EmailAddress = model.Username,
+                        Type = (Library_Project.Data.Entities.TypeReader)model.TypeReader,
+                        Contact = 0
+                    };
+
+                    await _readerRepository.CreateAsync(reader);
 
                     var loginViewModel = new LoginViewModel
                     {
@@ -102,7 +117,6 @@ namespace Library_Project.Controllers
                     
                 }
 
-                
             }
             return View(model);
         }

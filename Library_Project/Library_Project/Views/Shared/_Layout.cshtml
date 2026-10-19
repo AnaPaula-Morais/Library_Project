@@ -115,12 +115,14 @@
                         <i class="bi bi-arrow-left-right me-2"></i> Loans
                     </a>
                 </li>
-
-                 <li class="nav-item">
+                @if(this.User.Identity.IsAuthenticated && this.User.IsInRole("Employee") || this.User.IsInRole("Reader")){
+                    <li class="nav-item">
                     <a class="nav-link fw-semibold" asp-area="" asp-controller="Reservations" asp-action="Index">
                         <i class="bi bi-calendar-check"></i> Reservations
                     </a>
                 </li>
+                }
+                
 
                 @if (this.User.Identity.IsAuthenticated && this.User.IsInRole("Admin"))
                 {
