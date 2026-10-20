@@ -54,7 +54,12 @@ namespace Library_Project.Data
             loan.LoanDate = DateTime.Now;
             loan.Returned = false;
 
-             _context.Books.Update(book);
+            book.Stock -= 1;
+            
+            _context.Books.Update(book);
+
+            await _context.Loans.AddAsync(loan);
+            await _context.SaveChangesAsync();
 
             return true;
         }

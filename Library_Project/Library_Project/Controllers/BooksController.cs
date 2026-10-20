@@ -164,6 +164,13 @@ public class BooksController : Controller
         var book = await _bookRepository.GetByIdAsync(id);
         if (book != null)
         {
+            bool hasLoans = await _bookRepository.HasLoansAsync(id);
+
+            if (hasLoans)
+            {
+                ModelState.AddModelError(string.Empty, "This book cannot be deleted because it has a loan history.");
+                return View(book);
+            }
             await _bookRepository.DeleteAsync(book);
         }
 

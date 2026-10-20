@@ -11,5 +11,7 @@ namespace Library_Project.Data
 
         IEnumerable<SelectListItem> GetComboBoxBooks();
 
+        Task<bool> HasLoansAsync(int bookId);
+
     }
 }

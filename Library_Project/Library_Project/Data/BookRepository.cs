@@ -37,5 +37,11 @@ namespace Library_Project.Data
                 Value = b.Id.ToString()
             });
         }
+
+        public async Task<bool> HasLoansAsync(int bookId)
+        {
+            return await _context.Loans.AnyAsync(l => l.Book.Id == bookId);
+        }
+
     }
 }
