@@ -13,19 +13,13 @@
                     <h4 class="mb-0 fw-bold">New Loan</h4>
                 </div>
                 <div class="card-body p-4">
-                    <form asp-action="Create" method="post">    
-                        <div class="row g-3 mb-3">
-                            <div class="form-group">
-                            <label asp-for="LoanDate" class="control-label"></label>
-                            <input asp-for="LoanDate" class="form-control" />
-                            <span asp-validation-for="LoanDate" class="text-danger"></span>
-                        </div>
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                    }
+                    
+                    <form asp-action="Create" method="post">   
                         <div class="form-group">
-                            <label asp-for="ReturnPeriod" class="control-label"></label>
-                            <input asp-for="ReturnPeriod" class="form-control" />
-                            <span asp-validation-for="ReturnPeriod" class="text-danger"></span>
-                        </div>
-                            <div class="form-group">
                                 <label asp-for="BookId" class="form-label fw-semibold">Book</label>
                                 <select asp-for="BookId" class="form-select" asp-items="ViewBag.BookId">
                                    
@@ -40,11 +34,27 @@
                                 </select>
                                 <span asp-validation-for="ReaderId" class="text-danger small"></span>
                            </div>
+                        <div class="row g-3 mb-3">
+                            <div class="form-group">
+                            <label asp-for="LoanDate" class="control-label"></label>
+                            <input asp-for="LoanDate" class="form-control" />
+                            <span asp-validation-for="LoanDate" class="text-danger"></span>
+                        </div>
                         </div>
                         <div class="form-group">
                             <input type="submit" value="Create" class="btn btn-primary" />
                             <a asp-action="Index" class="btn btn-success"> <i class="fa fa-arrow-left"></i>Back to List</a>
                         </div>
+
+                        <div class="alert alert-info mt-3">
+                            <strong>Prazos de empréstimo automáticos por tipo de leitor:</strong>
+                            <ul class="mb-0">
+                                <li><strong>Professor:</strong> 30 dias</li>
+                                <li><strong>Estudante:</strong> 15 dias</li>
+                                <li><strong>Geral:</strong> 10 dias</li>
+                            </ul>
+                        </div>
+
                     </form>
                 </div>
             </div>

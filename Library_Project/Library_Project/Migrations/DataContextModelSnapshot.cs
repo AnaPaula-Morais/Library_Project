@@ -94,6 +94,9 @@ namespace Library_Project.Migrations
                     b.Property<int>("BookId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<decimal>("Fee")
                         .HasColumnType("decimal(18,2)");
 

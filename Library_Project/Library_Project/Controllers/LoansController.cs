@@ -52,7 +52,7 @@ public class LoansController : Controller
     // POST: LOANS/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,LoanDate,ReturnPeriod,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
+    public async Task<IActionResult> Create([Bind("Id,LoanDate,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
     {
         if (ModelState.IsValid)
         {
@@ -61,7 +61,8 @@ public class LoansController : Controller
             {
                 return RedirectToAction(nameof(Index));
             }
-            ModelState.AddModelError("", "Failed to create loan. The book may not be available.");
+            ModelState.AddModelError("", "The loan could not be created. The reader has reached the maximum limit " +
+                "of active loans for their type, or the book is out of stock.");
         }
         ViewBag.BookId = _bookRepository.GetComboBoxBooks();
         ViewBag.ReaderId = _readerRepository.GetComboBoxReaders();

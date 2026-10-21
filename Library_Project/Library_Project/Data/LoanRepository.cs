@@ -1,4 +1,7 @@
-﻿using Library_Project.Data.Entities;
+﻿using System.Diagnostics;
+using System.Linq.Expressions;
+using Library_Project.Data.Entities;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 
 namespace Library_Project.Data
@@ -45,13 +48,41 @@ namespace Library_Project.Data
         public async Task<bool> CreateLoanWithStockUpdateAsync(Loan loan)
         {
             var book = await _context.Books.FindAsync(loan.BookId);
+            var reader = await _context.Readers.FindAsync(loan.ReaderId);
 
-            if (book == null || book.Stock <= 0)
+            if (book == null || book.Stock <= 0 || reader == null)
             {
                 return false;
             }
 
+            var loanCount = await _context.Loans
+                .Where(l => l.ReaderId == loan.ReaderId && !l.Returned)
+                .CountAsync();
+
+            int maxLimit = reader.Type switch
+            {
+                TypeReader.Teacher => 5,
+                TypeReader.Student => 3,
+                TypeReader.General => 2,
+                _ => 2
+            };
+
+            if(loanCount >= maxLimit)
+            {
+                return false;
+            }
+
+            int days = reader.Type switch
+            {
+                TypeReader.Teacher => 30,
+                TypeReader.Student => 15,
+                TypeReader.General => 10,
+                _ => 14
+
+            };
+
             loan.LoanDate = DateTime.Now;
+            loan.DueDate = DateTime.Now.AddDays(days);
             loan.Returned = false;
 
             book.Stock -= 1;

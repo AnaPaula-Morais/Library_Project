@@ -16,13 +16,22 @@ namespace Library_Project.Data
 
         public IEnumerable<SelectListItem> GetComboBoxReaders()
         {
-            var readers = _context.Readers.ToList();
+            var listReaders = _context.Readers
+                .Select(r => new {r.Id, r.Name, r.Type })
+                .AsEnumerable()
+                .Select(r => new SelectListItem
+                {
+                    Text = $"{r.Name} ({r.Type})",
+                    Value = r.Id.ToString()
+                }).OrderBy(r => r.Text).ToList();
 
-            return readers.Select(r => new SelectListItem
+            listReaders.Insert(0, new SelectListItem
             {
-                Text = r.Name,
-                Value = r.Id.ToString()
+                Text = "[Select a reader...]",
+                Value = "0"
             });
+
+            return listReaders;
         }
     }
 }

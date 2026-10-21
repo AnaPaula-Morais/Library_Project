@@ -10,6 +10,9 @@ namespace Library_Project.Data.Entities
         [Display(Name = "Loan Date")]
         public DateTime LoanDate { get; set; }
 
+        [Display(Name = "Due Date")]
+        public DateTime DueDate { get; set; }
+
         [Display(Name = "Return Period")]
         public int ReturnPeriod { get; set; }
 

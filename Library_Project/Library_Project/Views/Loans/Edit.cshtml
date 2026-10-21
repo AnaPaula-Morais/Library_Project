@@ -3,6 +3,14 @@
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Edit";
+
+    int readerDays = Model.Reader.Type switch
+    {
+        Library_Project.Data.Entities.TypeReader.Teacher => 30,
+        Library_Project.Data.Entities.TypeReader.Student => 15,
+        Library_Project.Data.Entities.TypeReader.General => 10,
+        _ => 14
+    };
 }
 
 <div class="container py-4">
@@ -19,18 +27,18 @@
 
                         <div class="mb-3">
                             <label asp-for="LoanDate" class="form-label fw-semibold">Loan Date</label>
-                            <input asp-for="LoanDate" class="form-control" placeholder="Enter the loan date" />
+                            <input asp-for="LoanDate" class="form-control" asp-format="{0:yyyy-MM-ddTHH:mm}" placeholder="Enter the loan date" />
                             <span asp-validation-for="LoanDate" class="text-danger small"></span>
                         </div>
 
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label asp-for="ReturnPeriod" class="form-label fw-semibold">Returned Period</label>
-                                <input asp-for="ReturnPeriod" class="form-control" placeholder="Returned Period" />
-                                <span asp-validation-for="ReturnPeriod" class="text-danger small"></span>
+                                <label asp-for="DueDate" class="form-label fw-semibold">Expected Return Date</label>
+                                <input asp-for="DueDate" class="form-control" asp-format="{0:yyyy-MM-ddTHH:mm}" placeholder="Expected Return Date" disabled/>
+                                <span asp-validation-for="DueDate" class="text-danger small"></span>
                             </div>
                         </div>
-
+                        
                         <div class="row g-3 mb-3">
 
                             <div class="col-md-4">
@@ -87,47 +95,56 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-
     <script>
-		$(document).ready(function () {
-			const dailyFeeRate = 0.50;
-			$('#Returned').change(function () {
-				if ($(this).is(':checked')) {
-					const loanDate = new Date($('#LoanDate').val());
-					const returnPeriod = parseInt($('#ReturnPeriod').val());
-					
-                    if(loanDate){
-                        const loanDate = new Date(loanDate);
+    $(document).ready(function () {
+        const dailyFeeRate = 0.50; 
+        const loanDays = @readerDays;
 
-                        const = dueDate = new Date(loanDate);
-		                dueDate.setDate(dueDate.getDate() + returnPeriod);
+        $('#LoanDate').change(function () {
+            const loanDateVal = $(this).val();
+            if (loanDateVal) {
+                let loanDate = new Date(loanDateVal);
+                
+                loanDate.setDate(loanDate.getDate() + loanDays);
 
-		                const today = new Date();
-		                today.setHours(0, 0, 0, 0); 
-		                dueDate.setHours(0, 0, 0, 0); 
+                const year = loanDate.getFullYear();
+                const month = String(loanDate.getMonth() + 1).padStart(2, '0');
+                const day = String(loanDate.getDate()).padStart(2, '0');
+                const hours = String(loanDate.getHours()).padStart(2, '0');
+                const minutes = String(loanDate.getMinutes()).padStart(2, '0');
 
-						if (today > dueDate){
+            }
+        });
 
-		                const diffTime = today - dueDate;
-						const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        $('#Returned').change(function () {
+            if ($(this).is(':checked')) {
+                const dueDateStr = $('#DueDate').val();
+                
+                if (dueDateStr) {
+                    const dueDate = new Date(dueDateStr);
+                    const today = new Date();
+                    
+                    today.setHours(0, 0, 0, 0); 
+                    dueDate.setHours(0, 0, 0, 0); 
+
+                    if (today > dueDate) {
+                        const diffTime = today - dueDate;
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
                         
-						const calculatedFee = diffDays * dailyFeeRate;
-						$('#Fee').val(calculatedFee.toFixed(2));
-                        
+                        const calculatedFee = diffDays * dailyFeeRate; 
+                        $('#Fee').val(calculatedFee.toFixed(2));
+                    } else {
+                        $('#Fee').val("0.00");
                     }
-                    else
-                    {
-						$('#Fee').val(0);
-                    }
+                } else {
+                    $('#Fee').val("0.00");
                 }
-                else
-                {
-					$('#Fee').val(0);
-
-                }
-			});
-		});
-    </script>
+            } else {
+                $('#Fee').val("0.00");
+            }
+        });
+    });
+</script>
 }
 
 
