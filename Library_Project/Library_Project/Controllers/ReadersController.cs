@@ -8,10 +8,12 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 public class ReadersController : Controller
 {
     private readonly IReaderRepository _readerRepository;
+    private readonly DataContext _context;
 
-    public ReadersController(IReaderRepository readerRepository)
+    public ReadersController(IReaderRepository readerRepository, DataContext context)
     {
         _readerRepository = readerRepository;
+        _context = context;
     }
 
     // GET: READERS
@@ -148,11 +150,21 @@ public class ReadersController : Controller
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var reader = await _readerRepository.GetByIdAsync(id.Value);
-        if (reader != null)
+        if (reader == null)
         {
-            await _readerRepository.DeleteAsync(reader);
+            return NotFound();
         }
 
+        bool hasActiveLoans = await _context.Loans
+            .AnyAsync(l => l.ReaderId == id && !l.Returned);
+
+        if (hasActiveLoans)
+        {
+            TempData["Error"] = "This reader cannot be deleted because they have active loans!";
+            return RedirectToAction(nameof(Index));
+        }
+
+        await _readerRepository.DeleteAsync(reader);
         await _readerRepository.SaveAllAsync();
         return RedirectToAction(nameof(Index));
     }

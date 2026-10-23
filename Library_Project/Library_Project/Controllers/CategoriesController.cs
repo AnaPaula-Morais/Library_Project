@@ -1,9 +1,10 @@
 
+using System.Reflection.PortableExecutable;
+using Library_Project.Data;
+using Library_Project.Data.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Library_Project.Data.Entities;
-using Library_Project.Data;
-using Microsoft.AspNetCore.Authorization;
 
 [Authorize]
 public class CategoriesController : Controller
@@ -136,11 +137,21 @@ public class CategoriesController : Controller
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var category = await _context.Categories.FindAsync(id);
-        if (category != null)
+        if (category == null)
         {
-            _context.Categories.Remove(category);
+            return NotFound();
         }
 
+        bool hasBookAssociated = await _context.Books
+           .AnyAsync(b => b.CategoryId == id);
+
+        if (hasBookAssociated)
+        {
+            TempData["Error"] = "This category cannot be deleted, it has books associated with it!";
+            return RedirectToAction(nameof(Index));
+        }
+
+        _context.Categories.Remove(category);
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
