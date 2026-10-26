@@ -12,5 +12,7 @@ namespace Library_Project.Data
         Task<bool> CreateLoanWithStockUpdateAsync(Loan loan);
         Task<bool> RegisterReturnAsync(int loanId);
 
+        Task<bool> UpdateLoanWithReturnAsync(Loan loan);
+
     }
 }

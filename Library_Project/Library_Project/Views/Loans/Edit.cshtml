@@ -34,7 +34,7 @@
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
                                 <label asp-for="DueDate" class="form-label fw-semibold">Expected Return Date</label>
-                                <input asp-for="DueDate" class="form-control" asp-format="{0:yyyy-MM-ddTHH:mm}" placeholder="Expected Return Date" disabled/>
+                                <input asp-for="DueDate" class="form-control" asp-format="{0:yyyy-MM-ddTHH:mm}" placeholder="Expected Return Date" readonly/>
                                 <span asp-validation-for="DueDate" class="text-danger small"></span>
                             </div>
                         </div>
@@ -94,57 +94,66 @@
 
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
     <script>
-    $(document).ready(function () {
-        const dailyFeeRate = 0.50; 
-        const loanDays = @readerDays;
+        $(document).ready(function () {
+            const dailyFeeRate = 0.50;
+            const loanDays = @readerDays; 
 
-        $('#LoanDate').change(function () {
-            const loanDateVal = $(this).val();
-            if (loanDateVal) {
-                let loanDate = new Date(loanDateVal);
-                
-                loanDate.setDate(loanDate.getDate() + loanDays);
+            function updateDueDate() {
+                const loanDateVal = $('#LoanDate').val();
+                if (loanDateVal) {
+                    let loanDate = new Date(loanDateVal);
 
-                const year = loanDate.getFullYear();
-                const month = String(loanDate.getMonth() + 1).padStart(2, '0');
-                const day = String(loanDate.getDate()).padStart(2, '0');
-                const hours = String(loanDate.getHours()).padStart(2, '0');
-                const minutes = String(loanDate.getMinutes()).padStart(2, '0');
+                    loanDate.setDate(loanDate.getDate() + loanDays);
 
+                    const year = loanDate.getFullYear();
+                    const month = String(loanDate.getMonth() + 1).padStart(2, '0');
+                    const day = String(loanDate.getDate()).padStart(2, '0');
+                    const hours = String(loanDate.getHours()).padStart(2, '0');
+                    const minutes = String(loanDate.getMinutes()).padStart(2, '0');
+
+                    const formattedDueDate = `${year}-${month}-${day}T${hours}:${minutes}`;
+
+                    $('#DueDate').val(formattedDueDate);
+                }
             }
-        });
 
-        $('#Returned').change(function () {
-            if ($(this).is(':checked')) {
-                const dueDateStr = $('#DueDate').val();
-                
-                if (dueDateStr) {
-                    const dueDate = new Date(dueDateStr);
-                    const today = new Date();
-                    
-                    today.setHours(0, 0, 0, 0); 
-                    dueDate.setHours(0, 0, 0, 0); 
+            $('#LoanDate').on('change input', function () {
+                updateDueDate();
+            });
 
-                    if (today > dueDate) {
-                        const diffTime = today - dueDate;
-                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-                        
-                        const calculatedFee = diffDays * dailyFeeRate; 
-                        $('#Fee').val(calculatedFee.toFixed(2));
+            $('#Returned').change(function () {
+                if ($(this).is(':checked')) {
+                    const dueDateStr = $('#DueDate').val();
+
+                    if (dueDateStr) {
+                        const dueDate = new Date(dueDateStr);
+                        const today = new Date();
+
+                        today.setHours(0, 0, 0, 0);
+                        dueDate.setHours(0, 0, 0, 0);
+
+                        if (today > dueDate) {
+                            const diffTime = today - dueDate;
+                            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                            const calculatedFee = diffDays * dailyFeeRate;
+                            $('#Fee').val(calculatedFee.toFixed(2));
+                        } else {
+                            $('#Fee').val("0.00");
+                        }
                     } else {
                         $('#Fee').val("0.00");
                     }
                 } else {
                     $('#Fee').val("0.00");
                 }
-            } else {
-                $('#Fee').val("0.00");
-            }
+            });
         });
-    });
-</script>
+    </script>
 }
 
 

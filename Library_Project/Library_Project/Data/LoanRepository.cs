@@ -105,6 +105,7 @@ namespace Library_Project.Data
             {
                 return false;
             }
+
             loan.Returned = true;
 
             if (loan.Book != null)
@@ -112,7 +113,39 @@ namespace Library_Project.Data
                 loan.Book.Stock += 1;
                 _context.Books.Update(loan.Book);
             }
+
             _context.Loans.Update(loan);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> UpdateLoanWithReturnAsync(Loan loan)
+        {
+            var loanInDb = await _context.Loans
+                .Include(l => l.Book)
+                .FirstOrDefaultAsync(l => l.Id == loan.Id);
+
+            if (loanInDb == null) return false;
+
+            if (loan.Returned && !loanInDb.Returned)
+            {
+                if (loanInDb.Book != null)
+                {
+                    loanInDb.Book.Stock += 1;
+                }
+            }
+
+            loanInDb.LoanDate = loan.LoanDate;
+            loanInDb.DueDate = loan.DueDate;
+            loanInDb.Returned = loan.Returned;
+            loanInDb.Fee = loan.Fee;
+            loanInDb.FeePaid = loan.FeePaid;
+            loanInDb.BookId = loan.BookId;
+            loanInDb.ReaderId = loan.ReaderId;
+
+            _context.Loans.Update(loanInDb);
+            await _context.SaveChangesAsync(); 
+
             return true;
         }
 

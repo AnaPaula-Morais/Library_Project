@@ -118,11 +118,10 @@ public class LoansController : Controller
         return View(loan);
     }
 
-
     // POST: LOANS/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,LoanDate,ReturnPeriod,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
+    public async Task<IActionResult> Edit(int? id, [Bind("Id,LoanDate,DueDate,ReturnPeriod,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
     {
         if (id != loan.Id)
         {
@@ -133,52 +132,40 @@ public class LoansController : Controller
         {
             if (loan.Returned)
             {
-                DateTime dueDate = loan.LoanDate.AddDays(loan.ReturnPeriod);
                 DateTime today = DateTime.Today;
 
-                if(today > dueDate.Date)
+                if (today > loan.DueDate.Date)
                 {
-                    int dalayDays = (today - dueDate.Date).Days;
+                    int delayDays = (today - loan.DueDate.Date).Days;
                     decimal dailyFeeRates = 0.50m;
-                    loan.Fee = dalayDays * dailyFeeRates;
+                    loan.Fee = delayDays * dailyFeeRates;
                 }
                 else
                 {
                     loan.Fee = 0;
                 }
             }
-            try
+
+            bool success = await _loanRepository.UpdateLoanWithReturnAsync(loan);
+            if (!success)
             {
-                await _loanRepository.UpdateAsync(loan);
+                return NotFound();
             }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!await LoanExists(loan.Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+
             return RedirectToAction(nameof(Index));
         }
+
         var books = _bookRepository.GetComboBoxBooks().ToList();
         var readers = _readerRepository.GetComboBoxReaders().ToList();
 
         var selectedItemBook = books.FirstOrDefault(b => b.Value == loan.BookId.ToString());
-        if (selectedItemBook != null)
-        {
-            selectedItemBook.Selected = true;
-        }
+        if (selectedItemBook != null) { selectedItemBook.Selected = true; }
+
         var selectedItemReader = readers.FirstOrDefault(r => r.Value == loan.ReaderId.ToString());
-        if (selectedItemReader != null)
-        {
-            selectedItemReader.Selected = true;
-        }
-        ViewBag.BookId = _bookRepository.GetComboBoxBooks();
-        ViewBag.ReaderId = _readerRepository.GetComboBoxReaders();
+        if (selectedItemReader != null) { selectedItemReader.Selected = true; }
+
+        ViewBag.BookId = books;
+        ViewBag.ReaderId = readers;
         return View(loan);
     }
 
