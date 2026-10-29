@@ -3,6 +3,7 @@ using Library_Project.Data;
 using Library_Project.Data.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 [Authorize(Roles = "Employee, Reader")]
@@ -19,7 +20,11 @@ public class ReservationsController : Controller
     // GET: RESERVATIONS
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Reservations.ToListAsync());
+        var reservations = await _context.Reservations
+            .Include(r => r.Reader)
+            .Include(b => b.Book)
+            .ToListAsync();
+        return View(reservations);
     }
 
     // GET: RESERVATIONS/Details/5
@@ -31,6 +36,8 @@ public class ReservationsController : Controller
         }
 
         var reservation = await _context.Reservations
+            .Include(r => r.Reader)
+            .Include(b => b.Book)
             .FirstOrDefaultAsync(m => m.Id == id);
         if (reservation == null)
         {
@@ -43,7 +50,15 @@ public class ReservationsController : Controller
     // GET: RESERVATIONS/Create
     public IActionResult Create()
     {
-        return View();
+        ViewBag.BookId = new SelectList(_context.Books, "Id", "Title");
+        ViewBag.ReaderId = new SelectList(_context.Readers, "Id", "Name");
+
+        var reservation = new Reservation
+        {
+            ReservationDate = DateTime.Now,
+            isReturned = false
+        };
+        return View(reservation);
     }
 
     // POST: RESERVATIONS/Create
@@ -75,6 +90,9 @@ public class ReservationsController : Controller
         {
             return NotFound();
         }
+
+        ViewBag.BookId = new SelectList(_context.Books, "Id", "Title", reservation.BookId);
+        ViewBag.ReaderId = new SelectList(_context.Readers, "Id", "Name", reservation.ReaderId);
         return View(reservation);
     }
 
@@ -122,6 +140,8 @@ public class ReservationsController : Controller
         }
 
         var reservation = await _context.Reservations
+            .Include(r => r.Reader)
+            .Include(b => b.Book)
             .FirstOrDefaultAsync(m => m.Id == id);
         if (reservation == null)
         {
