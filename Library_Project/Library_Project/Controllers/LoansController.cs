@@ -121,7 +121,7 @@ public class LoansController : Controller
     // POST: LOANS/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,LoanDate,DueDate,ReturnPeriod,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
+    public async Task<IActionResult> Edit(int? id, [Bind("Id,LoanDate,DueDate,ReturnDate,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
     {
         if (id != loan.Id)
         {
@@ -144,6 +144,14 @@ public class LoansController : Controller
                 {
                     loan.Fee = 0;
                 }
+
+                //operador de atribuição de união nula
+                loan.ReturnDate ??= DateTime.Today;
+            }
+            else
+            {
+                loan.Fee = 0;
+                loan.ReturnDate = null;
             }
 
             bool success = await _loanRepository.UpdateLoanWithReturnAsync(loan);

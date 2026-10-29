@@ -68,6 +68,16 @@
                     </div>
 
                     <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3">
+                                <small class="text-muted fw-semibold d-block mb-1">
+                                    <i class="bi bi-calendar-event me-1"></i>Return Date
+                                </small>
+                                <span class="fs-5 text-dark fw-medium">
+                                   @(Model.ReturnDate.HasValue ? Model.ReturnDate.Value.ToString("dd/MM/yyyy") : "Not returned yet")
+                                </span>
+                            </div>
+                        </div>
                         <div class="col-md-4">
                             <div class="p-3 bg-light rounded-3 h-100">
                                 <small class="text-muted fw-semibold d-block mb-2">

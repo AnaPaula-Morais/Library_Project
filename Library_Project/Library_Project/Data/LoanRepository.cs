@@ -107,6 +107,7 @@ namespace Library_Project.Data
             }
 
             loan.Returned = true;
+            loan.ReturnDate = DateTime.Today;
 
             if (loan.Book != null)
             {
@@ -137,6 +138,7 @@ namespace Library_Project.Data
 
             loanInDb.LoanDate = loan.LoanDate;
             loanInDb.DueDate = loan.DueDate;
+            loanInDb.ReturnDate = loan.ReturnDate;
             loanInDb.Returned = loan.Returned;
             loanInDb.Fee = loan.Fee;
             loanInDb.FeePaid = loan.FeePaid;
