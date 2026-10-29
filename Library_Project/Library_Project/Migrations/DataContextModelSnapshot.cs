@@ -109,8 +109,8 @@ namespace Library_Project.Migrations
                     b.Property<int>("ReaderId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ReturnPeriod")
-                        .HasColumnType("int");
+                    b.Property<DateTime?>("ReturnDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("Returned")
                         .HasColumnType("bit");

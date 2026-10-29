@@ -13,8 +13,8 @@ namespace Library_Project.Data.Entities
         [Display(Name = "Due Date")]
         public DateTime DueDate { get; set; }
 
-        [Display(Name = "Return Period")]
-        public int ReturnPeriod { get; set; }
+        [Display(Name = "Return Date")]
+        public DateTime? ReturnDate { get; set; }
 
         public Book Book { get; set; }
 

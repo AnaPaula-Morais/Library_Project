@@ -24,7 +24,7 @@ namespace Library_Project.Controllers.API
                 LoanId = l.Id,
                 BookTitle = l.Book.Title,
                 LoanDate = l.LoanDate,
-                ReturnPeriod = l.ReturnPeriod,
+                ReturnDate = l.ReturnDate,
                 Returned = l.Returned
             });
 
