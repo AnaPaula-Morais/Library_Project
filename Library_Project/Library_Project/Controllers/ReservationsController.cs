@@ -11,10 +11,12 @@ public class ReservationsController : Controller
 {
     
     private readonly DataContext _context;
+    private readonly IBookRepository _bookRepository;
 
-    public ReservationsController(DataContext context)
+    public ReservationsController(DataContext context, IBookRepository bookRepository)
     {
         _context = context;
+        _bookRepository = bookRepository;
     }
 
     // GET: RESERVATIONS
@@ -48,9 +50,14 @@ public class ReservationsController : Controller
     }
 
     // GET: RESERVATIONS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        ViewBag.BookId = new SelectList(_context.Books, "Id", "Title");
+        var unavailableBooks = await _context.Books
+            .Where(b => b.Stock <= 0)
+            .Select(b => new { b.Id, b.Title })
+            .ToListAsync();
+
+        ViewBag.BookId = new SelectList(unavailableBooks, "Id", "Title");
         ViewBag.ReaderId = new SelectList(_context.Readers, "Id", "Name");
 
         var reservation = new Reservation
@@ -68,12 +75,29 @@ public class ReservationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,Reader,ReaderId,Book,BookId,isReturned,ReservationDate")] Reservation reservation)
     {
+        var book = await _bookRepository.GetByIdAsync(reservation.BookId);
+
+        if(book == null)
+        {
+            return NotFound();
+        }
+
+        if(book.Stock > 0)
+        {
+            ModelState.AddModelError(string.Empty, "This book still has copies available for loan, so it cannot be reserved.");
+        }
+
         if (ModelState.IsValid)
         {
-            _context.Add(reservation);
-            await _context.SaveChangesAsync();
+            reservation.ReservationDate = DateTime.Now;
+            reservation.isReturned = false;
+
+            await _context.AddAsync(reservation);
             return RedirectToAction(nameof(Index));
         }
+
+        ViewBag.BookId = new SelectList(_context.Books, "Value", "Text", reservation.BookId);
+        ViewBag.ReaderId = new SelectList(_context.Readers, "Value", "Text", reservation.ReaderId);
         return View(reservation);
     }
 
