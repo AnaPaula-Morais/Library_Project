@@ -54,6 +54,13 @@ public class LoansController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,LoanDate,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
     {
+        bool hasOverdueLoans = await _loanRepository.HasUserOverdueLoansAsync(loan.ReaderId);
+           
+        if (hasOverdueLoans)
+        {
+            ModelState.AddModelError(string.Empty, "This patron has overdue loans and cannot borrow " +
+                "any new items until their status is resolved.");
+        }
         if (ModelState.IsValid)
         {
             bool success = await _loanRepository.CreateLoanWithStockUpdateAsync(loan);

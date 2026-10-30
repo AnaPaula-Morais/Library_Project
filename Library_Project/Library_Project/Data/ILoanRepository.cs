@@ -14,5 +14,7 @@ namespace Library_Project.Data
 
         Task<bool> UpdateLoanWithReturnAsync(Loan loan);
 
+        Task<bool> HasUserOverdueLoansAsync(int readerId);
+
     }
 }

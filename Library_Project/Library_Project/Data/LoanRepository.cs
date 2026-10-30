@@ -151,6 +151,13 @@ namespace Library_Project.Data
             return true;
         }
 
+        public async Task<bool> HasUserOverdueLoansAsync(int readerId)
+        {
+            return await _context.Loans
+                .AnyAsync(l => l.ReaderId == readerId && !l.Returned
+                && l.DueDate < DateTime.Today);
+        }
+
     }
     
 }
