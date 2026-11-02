@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Library_Project.styles.css" asp-append-version="true" />
 
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/35.1.42/material.css" />
+
     <style>
         body {
             overflow-x: hidden;
@@ -115,12 +117,13 @@
                         <i class="bi bi-arrow-left-right me-2"></i> Loans
                     </a>
                 </li>
-                @if(this.User.Identity.IsAuthenticated && this.User.IsInRole("Employee") || this.User.IsInRole("Reader")){
+                @if (User.Identity.IsAuthenticated && (User.IsInRole("Employee") || User.IsInRole("Reader"))) 
+                {
                     <li class="nav-item">
-                    <a class="nav-link fw-semibold" asp-area="" asp-controller="Reservations" asp-action="Index">
-                        <i class="bi bi-calendar-check"></i> Reservations
-                    </a>
-                </li>
+                        <a class="nav-link fw-semibold" asp-area="" asp-controller="Reservations" asp-action="Index">
+                            <i class="bi bi-calendar-check me-2"></i> Reservations
+                        </a>
+                    </li>
                 }
                 
 
@@ -164,6 +167,11 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <script src="https://cdn.syncfusion.com/ej2/35.1.42/dist/ej2.min.js"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
+    <ejs-scripts></ejs-scripts>
 </body>
 </html>

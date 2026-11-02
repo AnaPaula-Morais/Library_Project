@@ -3,10 +3,18 @@ using Library_Project.Data.Entities;
 using Library_Project.Helpers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Syncfusion.Licensing;
 
 var builder = WebApplication.CreateBuilder(args);
 
+//Configuração do banco de dados
+builder.Services.AddDbContext<DataContext>(cfg =>
+{
+    cfg.UseSqlServer(builder.Configuration.GetConnectionString("defaultConnection"));
+});
+
 // Add services to the container.
+//Configuração do Identity
 builder.Services.AddIdentity<User, IdentityRole>(cfg =>
 {
     cfg.User.RequireUniqueEmail = true;
@@ -18,14 +26,12 @@ builder.Services.AddIdentity<User, IdentityRole>(cfg =>
     cfg.Password.RequiredLength = 6;
 
 }).AddEntityFrameworkStores<DataContext>();
-  
 
+//register Syncfusion license
+Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjGyl/VkN+XU9HcVRAXWFPY1J0WGNbb194flBDal9XT3RfQFtiSH5Rd01mXHpZcHFdQ2tfVA==");
 
+//Injection of dependencies
 builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<DataContext>(cfg =>
-{
-    cfg.UseSqlServer(builder.Configuration.GetConnectionString("defaultConnection"));
-});
 builder.Services.AddTransient<SeedDb>();
 builder.Services.AddScoped<IUserHelper, UserHelper>();
 builder.Services.AddScoped<IImageHelper, ImageHelper>();
@@ -34,6 +40,7 @@ builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IReaderRepository, ReaderRepository>();
 builder.Services.AddScoped<ILoanRepository, LoanRepository>();
 
+//configure cookie settings for authentication
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/NotAuthorized";
@@ -42,6 +49,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 var app = builder.Build();
 
+// Run the seeding method to populate the database with initial data
 RunSeeding(app);
 
 // Configure the HTTP request pipeline.

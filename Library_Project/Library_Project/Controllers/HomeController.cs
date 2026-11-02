@@ -1,9 +1,11 @@
 using System.Diagnostics;
 using Library_Project.Data;
+using Library_Project.Data.Entities;
 using Library_Project.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Syncfusion.EJ2.Schedule;
 
 namespace Library_Project.Controllers
 {
@@ -11,31 +13,84 @@ namespace Library_Project.Controllers
     {
         private readonly DataContext _context;
         private readonly ILogger<HomeController> _logger;
+        private readonly ILoanRepository _loanRepository;
 
-        public HomeController(DataContext context, ILogger<HomeController> logger)
+        public HomeController(DataContext context, ILogger<HomeController> logger, ILoanRepository loanRepository)
         {
             _context = context;
             _logger = logger;
+            _loanRepository = loanRepository;
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                return RedirectToAction("Dashboard", "Home");
-            }
-
             var books = await _context.Books
                 .Include(b => b.Category)
                 .ToListAsync();
 
+            if (User.Identity.IsAuthenticated && User.IsInRole("Reader"))
+            {
+                ViewBag.Layout = "_Layout";
+            }
+            else if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("Employee")))
+            {
+                ViewBag.Layout = "_Layout";
+            }
+            else
+            {
+                ViewBag.Layout = "_PublicLayout"; 
+            }
+
             return View(books);
         }
 
-        [Authorize]
-        public IActionResult Dashboard()
+        [Authorize(Roles = "Admin, Employee")]
+        public async Task<IActionResult> Dashboard()
         {
-            return View();
+            var reservations = await _context.Reservations
+                .Include(r => r.Book)
+                .Include(r => r.Reader)
+                .Select(r => new ScheduleAppointmentViewModel
+                {
+                    Id = r.Id,
+                    Subject = "Reserva: " + (r.Book != null ? r.Book.Title : "Livro") + " - " + (r.Reader != null ? r.Reader.Name : "Leitor"),
+                    StartTime = r.ReservationDate,
+                    EndTime = r.ReservationDate.AddHours(2),
+                    IsAllDay = false
+                })
+                .ToListAsync();
+
+            var loans = await _loanRepository.GetAllWithBookAndReader().ToListAsync();
+            var loanViewModels = new List<ScheduleAppointmentViewModel>();
+
+            foreach (var l in loans)
+            {
+                loanViewModels.Add(new ScheduleAppointmentViewModel
+                {
+                    Id = l.Id + 10000,
+                    Subject = $"Loan: {(l.Book != null ? l.Book.Title : "Book")} - {(l.Reader != null ? l.Reader.Name : "Reader")}",
+                    StartTime = l.LoanDate,
+                    EndTime = l.LoanDate.AddHours(1),
+                    IsAllDay = false
+                });
+
+                if (l.DueDate != default)
+                {
+                    loanViewModels.Add(new ScheduleAppointmentViewModel
+                    {
+                        Id = l.Id + 20000,
+                        Subject = l.Returned ? $"Return: {l.Book?.Title} - {l.Reader?.Name}" : $"⚠️ Due Date: {l.Book?.Title} - {l.Reader?.Name}",
+                        StartTime = l.DueDate,
+                        EndTime = l.DueDate.AddHours(1),
+                        IsAllDay = false
+                    });
+                }
+            }
+
+            var allEvents = reservations.Concat(loanViewModels).ToList();
+
+            return View(allEvents);
         }
 
         public IActionResult Privacy()

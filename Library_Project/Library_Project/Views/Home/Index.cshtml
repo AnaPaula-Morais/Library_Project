@@ -1,15 +1,24 @@
 ﻿@model IEnumerable<Library_Project.Data.Entities.Book>
 
 @{
-    Layout = "_PublicLayout";
+    Layout = ViewBag.Layout ?? "_PublicLayout";
     ViewData["Title"] = "Home";
 }
 
 <div class="bg-primary text-white mb-5 rounded-4 shadow-sm px-4 position-relative overflow-hidden d-flex align-items-center justify-content-center" 
      style="min-height: 350px; background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/images/imageBanner.png') center/cover no-repeat;">
+    
     <div class="container text-center position-relative" style="z-index: 2;">
         <h1 class="display-5 fw-bold mb-0">Welcome to Open Page Bookstore</h1>
     </div>
+    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("Employee")))
+    {
+        <div class="position-absolute top-0 end-0 m-4" style="z-index: 10;">
+            <a class="btn btn-light shadow-sm fw-semibold text-primary px-3 py-2 rounded-pill" asp-controller="Home" asp-action="Dashboard">
+                <i class="bi bi-speedometer2 me-1"></i> Management Dashboard
+            </a>
+        </div>
+    }
 </div>
 
 <div class="container pb-5">
@@ -25,7 +34,7 @@
             <div class="col">
                 <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative">
                     
-                    <div class="position-absolute top-0 end-0 m-3">
+                    <div class="position-absolute top-0 end-0 m-3" style="z-index: 5;">
                         <span class="badge bg-primary bg-opacity-75 text-white fw-semibold px-2 py-1">
                             @(book.Category?.Name ?? "Uncategorized")
                         </span>
@@ -37,7 +46,6 @@
 
                         <div class="mt-auto">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                
                                 <span class="badge @(book.Stock > 0 ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger") border px-2 py-1">
                                     Estoque: @book.Stock
                                 </span>

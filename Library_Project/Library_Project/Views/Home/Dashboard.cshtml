@@ -1,19 +1,51 @@
-﻿@{
+﻿@model IEnumerable<Library_Project.Models.ScheduleAppointmentViewModel>
+@{
     Layout = "_Layout";
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard do Funcionário";
 }
 
-<div class="bg-body-tertiary border rounded-4 p-4 p-md-5 mb-5 shadow-sm">
-    <div class="row align-items-center">
-        <div class="col-lg-8">
-            <span class="badge bg-primary text-white mb-2 px-3 py-1 fw-medium">
-                Collection Management
-            </span>
-            <h1 class="h1 fw-bold text-dark mb-2">Open Page Bookstore Dashboard</h1>
-            <p class="text-secondary mb-4">
-                Platform for inventory control, cataloging of titles and organization by categories.
-            </p>
-            
-        </div>
+<link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/35.1.42/material.css" />
+
+<div class="container-fluid mt-4">
+    <h2>Activity and Alerts Dashboard</h2>
+    <p class="text-muted">Visual management of library reservations and deadlines.</p>
+
+    <div class="card shadow-sm p-3">
+        <div id="Schedule" style="min-height: 650px;"></div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.syncfusion.com/ej2/35.1.42/dist/ej2.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => new {
+                Id = m.Id,
+                Subject = m.Subject,
+                StartTime = m.StartTime.ToString("yyyy-MM-ddTHH:mm:ss"),
+                EndTime = m.EndTime.ToString("yyyy-MM-ddTHH:mm:ss"),
+                IsAllDay = false, 
+                CategoryColor = m.Subject.Contains("Empréstimo") ? "#0d6efd" : "#198754" 
+            })));
+
+            var scheduleObj = new ej.schedule.Schedule({
+                height: '650px',
+                selectedDate: new Date(),
+                eventSettings: {
+                    dataSource: data,
+                    fields: {
+                        id: 'Id',
+                        subject: { name: 'Subject' },
+                        startTime: { name: 'StartTime' },
+                        endTime: { name: 'EndTime' },
+                        isAllDay: { name: 'IsAllDay' },
+                        cssClass: 'CategoryColor'
+                    }
+                }
+            });
+
+            scheduleObj.appendTo('#Schedule');
+        });
+    </script>
+}

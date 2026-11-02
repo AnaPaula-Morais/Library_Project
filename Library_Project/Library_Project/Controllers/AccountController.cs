@@ -24,7 +24,7 @@ namespace Library_Project.Controllers
             _readerRepository = readerRepository;
         }
 
-        //método usado para procurar um arquivo de exibição chamado Login.cshtml
+        
         public IActionResult Login()
         {
             if (User.Identity.IsAuthenticated)
