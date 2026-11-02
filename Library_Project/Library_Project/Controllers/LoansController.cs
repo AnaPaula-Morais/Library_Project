@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Library_Project.Data.Entities;
 using Library_Project.Data;
+using Microsoft.AspNetCore.Authorization;
 
+[Authorize(Roles = "Admin, Employee")]
 public class LoansController : Controller
 {
     private readonly ILoanRepository _loanRepository;

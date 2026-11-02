@@ -21,12 +21,14 @@ public class BooksController : Controller
         _userHelper = userHelper;
     }
 
+    [AllowAnonymous]
     // GET: BOOKS
     public IActionResult Index()
     {
         return View(_bookRepository.GetAll().OrderBy(b => b.Title));
     }
 
+    [AllowAnonymous]
     // GET: BOOKS/Details/5
     public async Task<IActionResult> Details(int? id)
     {
@@ -44,6 +46,7 @@ public class BooksController : Controller
         return View(book);
     }
 
+    [Authorize(Roles = "Admin, Employee")]
     // GET: BOOKS/Create
     public IActionResult Create()
     {
@@ -54,6 +57,7 @@ public class BooksController : Controller
     // POST: BOOKS/Create
     // To protect from overposting attacks, enable the specific properties you want to bind to.
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [Authorize(Roles = "Admin, Employee")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,Title,Author,Publisher,YearOfPublication,CategoryId,Stock")] Book book)
@@ -69,6 +73,7 @@ public class BooksController : Controller
         return View(book);
     }
 
+    [Authorize(Roles = "Admin, Employee")]
     // GET: BOOKS/Edit/5
     public async Task<IActionResult> Edit(int? id)
     {
@@ -98,6 +103,7 @@ public class BooksController : Controller
     // POST: BOOKS/Edit/5
     // To protect from overposting attacks, enable the specific properties you want to bind to.
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [Authorize(Roles = "Admin, Employee")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? id, [Bind("Id,Title,Author,Publisher,YearOfPublication,CategoryId,Stock")] Book book)
@@ -139,6 +145,7 @@ public class BooksController : Controller
         return View(book);
     }
 
+    [Authorize(Roles = "Admin, Employee")]
     // GET: BOOKS/Delete/5
     public async Task<IActionResult> Delete(int? id)
     {
@@ -156,6 +163,7 @@ public class BooksController : Controller
         return View(book);
     }
 
+    [Authorize(Roles = "Admin, Employee")]
     // POST: BOOKS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]

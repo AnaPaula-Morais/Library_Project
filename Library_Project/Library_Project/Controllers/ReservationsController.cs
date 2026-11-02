@@ -6,10 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
-[Authorize(Roles = "Employee, Reader")]
+[Authorize(Roles = "Admin, Employee, Reader")]
 public class ReservationsController : Controller
 {
-    
     private readonly DataContext _context;
     private readonly IBookRepository _bookRepository;
 
