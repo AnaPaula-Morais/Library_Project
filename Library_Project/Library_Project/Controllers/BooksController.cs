@@ -34,13 +34,13 @@ public class BooksController : Controller
     {
         if (id == null)
         {
-            return NotFound();
+            return new NotFoundViewResult("BookNotFound");
         }
 
         var book = await _bookRepository.GetBookWithCategoryAsync(id.Value);
         if (book == null)
         {
-            return NotFound();
+            return new NotFoundViewResult("BookNotFound");
         }
 
         return View(book);
@@ -79,14 +79,14 @@ public class BooksController : Controller
     {
         if (id == null)
         {
-            return NotFound();
+            return new NotFoundViewResult("BookNotFound");
         }
 
         //ver na tabela se o id existe
         var book = await _bookRepository.GetByIdAsync(id.Value);
         if (book == null)
         {
-            return NotFound();
+            return new NotFoundViewResult("BookNotFound");
         }
 
         var categories = _categoryRepository.GetComboBoxCategories().ToList();
@@ -151,13 +151,13 @@ public class BooksController : Controller
     {
         if (id == null)
         {
-            return NotFound();
+            return new NotFoundViewResult("BookNotFound");
         }
 
         var book = await _bookRepository.GetBookWithCategoryAsync(id.Value);
         if (book == null)
         {
-            return NotFound();
+            return new NotFoundViewResult("BookNotFound");
         }
 
         return View(book);
@@ -183,5 +183,10 @@ public class BooksController : Controller
         }
 
         return RedirectToAction(nameof(Index));
+    }
+
+    public IActionResult BookNotFound()
+    {
+        return View();
     }
 }

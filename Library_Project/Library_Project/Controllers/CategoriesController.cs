@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-[Authorize(Roles = "Admin")]
+[Authorize]
 public class CategoriesController : Controller
 {
     private readonly DataContext _context;
@@ -16,12 +16,14 @@ public class CategoriesController : Controller
         _context = context;
     }
 
+    [AllowAnonymous]
     // GET: CATEGORYS
     public async Task<IActionResult> Index()    
     {
         return View(await _context.Categories.ToListAsync());
     }
 
+    [AllowAnonymous]
     // GET: CATEGORYS/Details/5
     public async Task<IActionResult> Details(int? id)
     {
@@ -40,6 +42,7 @@ public class CategoriesController : Controller
         return View(category);
     }
 
+    [Authorize(Roles = "Admin")]
     // GET: CATEGORYS/Create
     public IActionResult Create()
     {
@@ -49,6 +52,7 @@ public class CategoriesController : Controller
     // POST: CATEGORYS/Create
     // To protect from overposting attacks, enable the specific properties you want to bind to.
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,Name")] Category category)
@@ -62,6 +66,7 @@ public class CategoriesController : Controller
         return View(category);
     }
 
+    [Authorize(Roles = "Admin")]
     // GET: CATEGORYS/Edit/5
     public async Task<IActionResult> Edit(int? id)
     {
@@ -81,6 +86,7 @@ public class CategoriesController : Controller
     // POST: CATEGORYS/Edit/5
     // To protect from overposting attacks, enable the specific properties you want to bind to.
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? id, [Bind("Id,Name")] Category category)
@@ -113,6 +119,7 @@ public class CategoriesController : Controller
         return View(category);
     }
 
+    [Authorize(Roles = "Admin")]
     // GET: CATEGORYS/Delete/5
     public async Task<IActionResult> Delete(int? id)
     {
@@ -132,6 +139,7 @@ public class CategoriesController : Controller
     }
 
     // POST: CATEGORYS/Delete/5
+    [Authorize(Roles = "Admin")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
