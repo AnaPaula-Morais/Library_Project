@@ -87,14 +87,30 @@ public class ReservationsController : Controller
             ModelState.AddModelError(string.Empty, "This book still has copies available for loan, so it cannot be reserved.");
         }
 
+        int maxActiveReservations = 2;
+        int activeReservationsCount = await _context.Reservations
+            .CountAsync(r => r.ReaderId == reservation.ReaderId && !r.isReturned);
+
+        if(activeReservationsCount >= maxActiveReservations)
+        {
+            ModelState.AddModelError(string.Empty, $"This reader has reached the maximum limit of " +
+                $"{maxActiveReservations} active reservations.");
+        }
+
         if (ModelState.IsValid)
         {
             reservation.ReservationDate = DateTime.Now;
             reservation.isReturned = false;
 
             await _context.AddAsync(reservation);
+            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        var unavailableBooks = await _context.Books
+            .Where(b => b.Stock <= 0)
+            .Select(b => new { b.Id, b.Title })
+            .ToListAsync();
 
         ViewBag.BookId = new SelectList(_context.Books, "Value", "Text", reservation.BookId);
         ViewBag.ReaderId = new SelectList(_context.Readers, "Value", "Text", reservation.ReaderId);

@@ -61,6 +61,13 @@ public class LoansController : Controller
             ModelState.AddModelError(string.Empty, "This patron has overdue loans and cannot borrow " +
                 "any new items until their status is resolved.");
         }
+
+        bool hasReachedLoanLimit = await _loanRepository.HasUserUnreturnedLoansAsync(loan.ReaderId, loan.BookId);
+        if(hasReachedLoanLimit)
+        {
+            ModelState.AddModelError(string.Empty, "This patron has reached the maximum limit of active loans " +
+                "for their type and cannot borrow any new items until they return some of their current loans.");
+        }
         if (ModelState.IsValid)
         {
             bool success = await _loanRepository.CreateLoanWithStockUpdateAsync(loan);
@@ -209,6 +216,12 @@ public class LoansController : Controller
         var loan = await _loanRepository.GetByIdAsync(id.Value);
         if (loan != null)
         {
+            var book = await _bookRepository.GetByIdAsync(loan.BookId);
+            if(book != null)
+            {
+                book.Stock++;
+                await _bookRepository.UpdateAsync(book);
+            }
             await _loanRepository.DeleteAsync(loan);
         }
 

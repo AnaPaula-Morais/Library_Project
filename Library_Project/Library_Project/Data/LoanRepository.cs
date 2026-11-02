@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Library_Project.Data
 {
-    public class LoanRepository: GenericRepository<Loan>, ILoanRepository
+    public class LoanRepository : GenericRepository<Loan>, ILoanRepository
     {
         private readonly DataContext _context;
 
@@ -67,7 +67,7 @@ namespace Library_Project.Data
                 _ => 2
             };
 
-            if(loanCount >= maxLimit)
+            if (loanCount >= maxLimit)
             {
                 return false;
             }
@@ -86,7 +86,7 @@ namespace Library_Project.Data
             loan.Returned = false;
 
             book.Stock -= 1;
-            
+
             _context.Books.Update(book);
 
             await _context.Loans.AddAsync(loan);
@@ -146,7 +146,7 @@ namespace Library_Project.Data
             loanInDb.ReaderId = loan.ReaderId;
 
             _context.Loans.Update(loanInDb);
-            await _context.SaveChangesAsync(); 
+            await _context.SaveChangesAsync();
 
             return true;
         }
@@ -158,6 +158,10 @@ namespace Library_Project.Data
                 && l.DueDate < DateTime.Today);
         }
 
+        public async Task<bool> HasUserUnreturnedLoansAsync(int readerId, int bookId)
+        {
+            return await _context.Loans
+                .AnyAsync(l => l.ReaderId == readerId && l.BookId == bookId && !l.Returned);
+        }
     }
-    
 }
