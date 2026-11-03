@@ -2,7 +2,7 @@
 
 @{
     Layout = "_Layout";
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Readers";
 }
 
 <div class="bg-primary bg-gradient text-white rounded-3 p-4 p-md-5 mb-4 shadow-sm">
@@ -18,105 +18,101 @@
 </div>
 
 <div class="container py-4">
-    
+    <div class="card border-0 shadow-sm p-3">
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light border-bottom">
-                        <tr>
-                            <th class="ps-4">Name</th>
-                            <th>Contact</th>
-                            <th>EmailAddress</th>
-                            <th>User Type</th>
-                            <th class="text-end pe-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model != null && Model.Any())
-                        {
-                            @foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td class="ps-4 fw-semibold text-dark">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
-                                                <i class="bi bi-person-fill fs-5"></i>
-                                            </div>
-                                            <span>@item.Name</span>
-                                        </div>
-                                    </td>
+        <div id="ReaderGrid"></div>
+    </div>
 
-                                    <td>
-                                        <span class="text-secondary">
-                                            <i class="bi bi-telephone me-1 text-muted"></i>@item.Contact
-                                        </span>
-                                    </td>
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+</div>
 
-                                    <td>
-                                        <span class="text-secondary">
-                                            <i class="bi bi-envelope me-1 text-muted"></i>@item.EmailAddress
-                                        </span>
-                                    </td>
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/35.1.42/material.css" />
+    <script src="https://cdn.syncfusion.com/ej2/35.1.42/dist/ej2.min.js"></script>
 
-                                    <td>
-                                        @switch (item.Type.ToString())
-                                        {
-                                            case "Student":
-                                                <span class="badge bg-info-subtle text-info border border-info-subtle px-3 py-2 rounded-pill">
-                                                    <i class="bi bi-mortarboard me-1"></i>Estudant
-                                                </span>
-                                                break;
-                                            case "Teacher":
-                                                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
-                                                    <i class="bi bi-person-badge me-1"></i>Teacher
-                                                </span>
-                                                break;
-                                            default:
-                                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2 rounded-pill">
-                                                    <i class="bi bi-person me-1"></i>General
-                                                </span>
-                                                break;
-                                        }
-                                    </td>
+    <script>
+        ej.base.registerLicense('Ngo9BigBOggjGyl/VkN+XU9HcVRLVGpAY1J0WGBYb1xzflBPallYT3RfQFtiSH5Qd0VgXHpfcH1WQmtfVA==');
 
-                                    <td class="text-end">
-                                <div class="d-flex justify-content-end gap-1">
-                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm fw-bold">
-                                        Edit
-                                    </a>
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm text-white fw-bold">
-                                        Details
-                                    </a>
-                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm fw-bold">
-                                        Delete
-                                    </a>
-                                </div>
-                            </td>
-                                </tr>
+        document.addEventListener('DOMContentLoaded', function () {
+            var data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => new {
+                id = r.Id,
+                name = r.Name ?? "",
+                contact = r.Contact ?? "",
+                emailAddress = r.EmailAddress ?? "",
+                type = r.Type.ToString()
+            })));
+
+            var gridObj = new ej.grids.Grid({
+                dataSource: data,
+                allowPaging: true,
+                allowSorting: true,
+                allowFiltering: true,
+                filterSettings: { type: 'Menu' },
+                pageSettings: { pageSize: 6 },
+                columns: [
+                    { 
+                        field: 'name', 
+                        headerText: 'Name', 
+                        width: 220,
+                        template: function(e) {
+                            return '<div class="d-flex align-items-center gap-2">' +
+                                   '<div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; min-width: 32px;">' +
+                                   '<i class="bi bi-person-fill"></i></div>' +
+                                   '<span class="fw-semibold text-dark">' + e.name + '</span></div>';
+                        }
+                    },
+                    { 
+                        field: 'contact', 
+                        headerText: 'Contact', 
+                        width: 150,
+                        template: function(e) {
+                            return '<span class="text-secondary"><i class="bi bi-telephone me-1 text-muted"></i>' + e.contact + '</span>';
+                        }
+                    },
+                    { 
+                        field: 'emailAddress', 
+                        headerText: 'EmailAddress', 
+                        width: 200,
+                        template: function(e) {
+                            return '<span class="text-secondary"><i class="bi bi-envelope me-1 text-muted"></i>' + e.emailAddress + '</span>';
+                        }
+                    },
+                    { 
+                        field: 'type', 
+                        headerText: 'User Type', 
+                        width: 140,
+                        template: function(e) {
+                            if (e.type === "Student") {
+                                return '<span class="badge bg-info-subtle text-info border border-info-subtle px-3 py-2 rounded-pill"><i class="bi bi-mortarboard me-1"></i>Estudant</span>';
+                            } else if (e.type === "Teacher") {
+                                return '<span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill"><i class="bi bi-person-badge me-1"></i>Teacher</span>';
+                            } else {
+                                return '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2 rounded-pill"><i class="bi bi-person me-1"></i>General</span>';
                             }
                         }
-                        else
-                        {
-                            <tr>
-                                <td colspan="5" class="text-center py-5 text-muted">
-                                    <i class="bi bi-people display-6 d-block mb-2 text-secondary opacity-50"></i>
-                                    No registered customers at the moment.
-                                </td>
-                            </tr>
+                    },
+                    {
+                        headerText: 'Actions',
+                        width: 240,
+                        textAlign: 'Center',
+                        template: function(e) {
+                            return '<div class="d-flex justify-content-center gap-1">' +
+                                   '<a href="/Readers/Edit/' + e.id + '" class="btn btn-warning btn-sm text-white fw-bold">Edit</a>' +
+                                   '<a href="/Readers/Details/' + e.id + '" class="btn btn-info btn-sm text-white fw-bold">Details</a>' +
+                                   '<a href="/Readers/Delete/' + e.id + '" class="btn btn-danger btn-sm fw-bold">Delete</a>' +
+                                   '</div>';
                         }
-                    </tbody>
-                </table>
-                            
-            </div>
-        </div>
-        @if (TempData["Error"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                @TempData["Error"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        }
-    </div>
-</div>
+                    }
+                ]
+            });
+
+            gridObj.appendTo('#ReaderGrid');
+        });
+    </script>
+}

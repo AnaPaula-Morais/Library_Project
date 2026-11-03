@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Syncfusion.Licensing;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 //Configuração do banco de dados
@@ -28,7 +29,7 @@ builder.Services.AddIdentity<User, IdentityRole>(cfg =>
 }).AddEntityFrameworkStores<DataContext>();
 
 //register Syncfusion license
-Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjGyl/VkN+XU9HcVRAXWFPY1J0WGNbb194flBDal9XT3RfQFtiSH5Rd01mXHpZcHFdQ2tfVA==");
+Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjGyl/VkN+XU9HcVRLVGpAY1J0WGBYb1xzflBPallYT3RfQFtiSH5Qd0RiW3xacHFcRGtfVA==");
 
 //Injection of dependencies
 builder.Services.AddControllersWithViews();
@@ -66,7 +67,6 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
-
 app.UseAuthentication();
 app.UseAuthorization();
 

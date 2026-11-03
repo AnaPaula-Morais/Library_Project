@@ -95,7 +95,7 @@ namespace Library_Project.Controllers
                         Name = $"{model.FirstName} {model.LastName}",
                         EmailAddress = model.Username,
                         Type = (Library_Project.Data.Entities.TypeReader)model.TypeReader,
-                        Contact = 0
+                        Contact = "000-000-0000"
                     };
 
                     await _readerRepository.CreateAsync(reader);

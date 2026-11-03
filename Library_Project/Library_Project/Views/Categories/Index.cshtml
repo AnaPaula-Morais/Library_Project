@@ -20,63 +20,11 @@
     </div>
 </div>
 
-<div class="card border-0 shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th class="ps-4">
-                        @Html.DisplayNameFor(model => model.Name)
-                    </th>
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <th class="text-end pe-4">Actions</th>
-                    }
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model != null && Model.Any())
-                {
-                    @foreach (var item in Model) {
-                        <tr>
-                            <td class="ps-4 fw-semibold">
-                                <i class="bi bi-tag text-primary me-2"></i>
-                                @Html.DisplayFor(modelItem => item.Name)
-                            </td>
-                            <td class="text-end">
-                                <div class="d-flex justify-content-end gap-1">
-                                    @if (User.IsInRole("Admin"))
-                                    {
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm fw-bold">
-                                            Edit
-                                        </a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm fw-bold">
-                                            Delete
-                                        </a>
-                                        
-                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm text-white fw-bold">
-                                            Details
-                                        </a>
-                                    }
-                                  
-                                    
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="2" class="text-center py-4 text-muted">
-                            Nenhuma categoria cadastrada.
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+<div class="card border-0 shadow-sm p-3">
+    
+    <div id="CategoryGrid"></div>
+</div>
+
     @if (TempData["Error"] != null)
         {
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -85,3 +33,52 @@
             </div>
         }
 </div>
+
+@section Scripts {
+    <!-- Scripts e Estilos da Syncfusion (caso já não estejam no Layout) -->
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/35.1.42/material.css" />
+    <script src="https://cdn.syncfusion.com/ej2/35.1.42/dist/ej2.min.js"></script>
+
+    <script>
+        ej.base.registerLicense('Ngo9BigBOggjGyl/VkN+XU9HcVRLVGpAY1J0WGBYb1xzflBPallYT3RfQFtiSH5Qd0VgXHpfcH1WQmtfVA==');
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(c => new {
+                Id = c.Id,
+                Name = c.Name
+            })));
+
+            var isAdmin = @User.IsInRole("Admin").ToString().ToLower();
+
+            var columns = [
+                { field: 'Id', headerText: 'ID', width: 90, textAlign: 'Right' },
+                { field: 'Name', headerText: 'Category name', width: 'auto' }
+            ];
+
+            if (isAdmin) {
+                columns.push({
+                    headerText: 'Actions',
+                    width: 220,
+                    textAlign: 'Center',
+                    template: '<div class="d-flex justify-content-center gap-1">' +
+                              '<a href="/Categories/Edit/${Id}" class="btn btn-warning btn-sm text-white fw-bold">Edit</a>' +
+                              '<a href="/Categories/Delete/${Id}" class="btn btn-danger btn-sm fw-bold">Delete</a>' +
+                              '<a href="/Categories/Details/${Id}" class="btn btn-info btn-sm text-white fw-bold">Details</a>' +
+                              '</div>'
+                });
+            }
+
+            var gridObj = new ej.grids.Grid({
+                dataSource: data,
+                allowPaging: true,
+                allowSorting: true,
+                allowFiltering: true,
+                filterSettings: { type: 'Menu' },
+                pageSettings: { pageSize: 6 },
+                columns: columns
+            });
+
+            gridObj.appendTo('#CategoryGrid');
+        });
+    </script>
+}
