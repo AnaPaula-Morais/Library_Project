@@ -18,6 +18,8 @@ builder.Services.AddDbContext<DataContext>(cfg =>
 //Configuração do Identity
 builder.Services.AddIdentity<User, IdentityRole>(cfg =>
 {
+    cfg.Tokens.AuthenticatorTokenProvider = TokenOptions.DefaultAuthenticatorProvider;
+    cfg.SignIn.RequireConfirmedEmail = true;
     cfg.User.RequireUniqueEmail = true;
     cfg.Password.RequireDigit = false;
     cfg.Password.RequiredUniqueChars = 0;
@@ -26,7 +28,8 @@ builder.Services.AddIdentity<User, IdentityRole>(cfg =>
     cfg.Password.RequireNonAlphanumeric = false;
     cfg.Password.RequiredLength = 6;
 
-}).AddEntityFrameworkStores<DataContext>();
+}).AddDefaultTokenProviders()
+  .AddEntityFrameworkStores<DataContext>();
 
 //register Syncfusion license
 Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjGyl/VkN+XU9HcVRLVGpAY1J0WGBYb1xzflBPallYT3RfQFtiSH5Qd0RiW3xacHFcRGtfVA==");
@@ -36,6 +39,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddTransient<SeedDb>();
 builder.Services.AddScoped<IUserHelper, UserHelper>();
 builder.Services.AddScoped<IImageHelper, ImageHelper>();
+builder.Services.AddScoped<IMailHelper, MailHelper>();
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IReaderRepository, ReaderRepository>();
@@ -48,6 +52,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/NotAuthorized";
 });
 
+//configure JWT authentication
 builder.Services.AddAuthentication()
     .AddCookie()
     .AddJwtBearer(cfg =>

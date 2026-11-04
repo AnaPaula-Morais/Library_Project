@@ -1,12 +1,10 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using AspNetCoreGeneratedDocument;
 using Library_Project.Data;
 using Library_Project.Data.Entities;
 using Library_Project.Helpers;
 using Library_Project.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -20,17 +18,20 @@ namespace Library_Project.Controllers
 
         private readonly IReaderRepository _readerRepository;
         private readonly IConfiguration _configuration;
+        private readonly IMailHelper _mailHelper;
 
         public AccountController(IUserHelper userHelper, IImageHelper imageHelper,
-            IReaderRepository readerRepository, IConfiguration configuration)
+            IReaderRepository readerRepository, IConfiguration configuration,
+            IMailHelper mailHelper)
         {
             _userHelper = userHelper;
             _imageHelper = imageHelper;
             _readerRepository = readerRepository;
             _configuration = configuration;
+            _mailHelper = mailHelper;
         }
 
-        
+
         public IActionResult Login()
         {
             if (User.Identity.IsAuthenticated)
@@ -106,21 +107,30 @@ namespace Library_Project.Controllers
 
                     await _readerRepository.CreateAsync(reader);
 
-                    var loginViewModel = new LoginViewModel
+                    string myToken = await _userHelper.GenerateEmailConfirmationTokenAsync(user);
+                    string tokenLink = Url.Action("ConfirmEmail", "Account", new
                     {
-                        Username = model.Username,
-                        Password = model.Password,
-                        RememberMe = false
-                    };
+                        userid = user.Id,
+                        token = myToken
+                    }, protocol: HttpContext.Request.Scheme);
 
-                    var result2 = await _userHelper.LoginAsync(loginViewModel);
-                    if (result2.Succeeded)
+                    Response response = _mailHelper.SendMail(model.Username, "Email confirmation", $"<h1>Email Confirmation</h1>" +
+                        $"To allow the user, " +
+                        $"plase click on this link:</br></br><a href = \"{tokenLink}\">Confirm Email</a>");
+
+
+                    if (response.IsSuccess)
                     {
-                        return RedirectToAction("Index", "Home");
+                        ViewBag.Message = "The instructions to allow your user has been sent to email.";
+                        return View(model);
                     }
-
-                    ModelState.AddModelError(string.Empty, "The user could not be logged in.");
                     
+                    ModelState.AddModelError(string.Empty, "The email could not be sent. Please try again.");
+
+                }
+                else
+                {
+                    ModelState.AddModelError(string.Empty, "A user with this email already exists.");
                 }
 
             }
@@ -131,12 +141,13 @@ namespace Library_Project.Controllers
         {
             var user = await _userHelper.GetUserByEmailAsync(this.User.Identity.Name);
             var model = new ChangeUserViewModel();
-            if(user != null)
+            if (user != null)
             {
                 model.FirstName = user.FirstName;
                 model.LastName = user.LastName;
                 model.ImageUrl = user.ImageUrl;
-            };
+            }
+            ;
             return View(model);
         }
 
@@ -146,9 +157,9 @@ namespace Library_Project.Controllers
             if (ModelState.IsValid)
             {
                 var user = await _userHelper.GetUserByEmailAsync(this.User.Identity.Name);
-                if(user != null)
+                if (user != null)
                 {
-                    if(model.ImageFile != null)
+                    if (model.ImageFile != null)
                     {
                         var path = await _imageHelper.UploadImageAsync(model.ImageFile, "user");
                         user.ImageUrl = path;
@@ -184,7 +195,7 @@ namespace Library_Project.Controllers
             if (ModelState.IsValid)
             {
                 var user = await _userHelper.GetUserByEmailAsync(this.User.Identity.Name);
-                if(user != null)
+                if (user != null)
                 {
                     var result = await _userHelper.ChangePasswordAsync(user, model.OldPassword, model.NewPassword);
                     if (result.Succeeded)
@@ -247,6 +258,24 @@ namespace Library_Project.Controllers
             return BadRequest();
         }
 
+        public async Task<IActionResult> ConfirmEmail(string userId, string token)
+        {
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
+            {
+                return NotFound();
+            }
+            var user = await _userHelper.GetUserByIdAsync(userId);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var result = await _userHelper.ConfirmEmailAsync(user, token);
+            if (!result.Succeeded)
+            {
+                return NotFound();
+            }
+            return View();
+        }
         public IActionResult NotAuthorized()
         {
             return View();
