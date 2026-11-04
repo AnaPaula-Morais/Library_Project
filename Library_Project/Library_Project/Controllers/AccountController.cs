@@ -1,4 +1,7 @@
-﻿using AspNetCoreGeneratedDocument;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using AspNetCoreGeneratedDocument;
 using Library_Project.Data;
 using Library_Project.Data.Entities;
 using Library_Project.Helpers;
@@ -6,6 +9,7 @@ using Library_Project.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Library_Project.Controllers
 {
@@ -15,13 +19,15 @@ namespace Library_Project.Controllers
         private readonly IImageHelper _imageHelper;
 
         private readonly IReaderRepository _readerRepository;
+        private readonly IConfiguration _configuration;
 
         public AccountController(IUserHelper userHelper, IImageHelper imageHelper,
-            IReaderRepository readerRepository)
+            IReaderRepository readerRepository, IConfiguration configuration)
         {
             _userHelper = userHelper;
             _imageHelper = imageHelper;
             _readerRepository = readerRepository;
+            _configuration = configuration;
         }
 
         
@@ -196,6 +202,49 @@ namespace Library_Project.Controllers
                 }
             }
             return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateToken([FromBody] LoginViewModel model)
+        {
+            if (this.ModelState.IsValid)
+            {
+                var user = await _userHelper.GetUserByEmailAsync(model.Username);
+                if (user != null)
+                {
+                    var result = await _userHelper.ValidatePasswordAsync(
+                        user,
+                        model.Password);
+
+                    if (result.Succeeded)
+                    {
+                        var claims = new[]
+                        {
+                            new Claim(JwtRegisteredClaimNames.Sub, user.Email),
+                            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                        };
+
+                        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Tokens:Key"]));
+                        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+                        var token = new JwtSecurityToken(
+                            _configuration["Tokens:Issuer"],
+                            _configuration["Tokens:Audience"],
+                            claims,
+                            expires: DateTime.UtcNow.AddDays(15),
+                            signingCredentials: credentials);
+                        var results = new
+                        {
+                            token = new JwtSecurityTokenHandler().WriteToken(token),
+                            expiration = token.ValidTo
+                        };
+
+                        return this.Created(string.Empty, results);
+
+                    }
+                }
+            }
+
+            return BadRequest();
         }
 
         public IActionResult NotAuthorized()
