@@ -1,11 +1,30 @@
 ﻿@{
-	ViewData["Title"] = "Confirm Email";
+    ViewData["Title"] = "Confirm Email";
 }
 
-<h2>Confirm Email</h2>
-<div>
-	<p>
-		Thank you for confirming your email. You can now <a asp-controller="Account" 
-		asp-action="Login">log in</a> to your account.
-	</p>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-3 text-center">
+                <div class="card-header bg-success bg-gradient text-white py-4 rounded-top-3">
+                    <div class="mb-2">
+                        <i class="bi bi-check-circle-fill display-4"></i>
+                    </div>
+                    <h3 class="mb-0 fw-bold">Email Confirmed!</h3>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <p class="lead text-secondary mb-4">
+                        Thank you for confirming your email. Your account is now fully active.
+                    </p>
+
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-success btn-lg fw-bold">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Log in to your account
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

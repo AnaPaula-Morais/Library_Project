@@ -33,5 +33,11 @@ namespace Library_Project.Data
 
             return listReaders;
         }
+
+        public async Task<Reader> GetReaderByUserIdAsync(string userId)
+        {
+            return await _context.Readers
+                .FirstOrDefaultAsync(r => r.UserId == userId);
+        }
     }
 }

@@ -1,28 +1,56 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Library_Project.Data.Entities;
 using Library_Project.Data;
+using Library_Project.Data.Entities;
+using Library_Project.Helpers;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
-[Authorize(Roles = "Admin, Employee")]
+[Authorize(Roles = "Admin, Employee, Reader")]
 public class LoansController : Controller
 {
     private readonly ILoanRepository _loanRepository;
     private readonly IBookRepository _bookRepository;
     private readonly IReaderRepository _readerRepository;
+    private readonly IUserHelper _userHelper;
 
     public LoansController(ILoanRepository loanRepository, IBookRepository bookRepository,
-        IReaderRepository readerRepository)
+        IReaderRepository readerRepository, IUserHelper userHelper)
     {
         _loanRepository = loanRepository;
         _bookRepository = bookRepository;
         _readerRepository = readerRepository;
+        _userHelper = userHelper;
     }
 
     // GET: LOANS
     public async Task<IActionResult> Index()
     {
+        var currentUser = await _readerRepository.GetReaderByUserIdAsync(User.Identity.Name);
         var loans = _loanRepository.GetAllWithBookAndReader();
+
+        if (User.IsInRole("Reader"))
+        {
+            var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
+            if (user != null)
+            {
+                var reader = await _readerRepository.GetReaderByUserIdAsync(user.Id);
+                if(reader != null)
+                {
+                    loans = loans.Where(l => l.ReaderId == reader.Id);
+                }
+                else
+                {
+                    loans = loans.Where(l => false);
+                }
+                
+            }
+            else
+            {
+                loans = loans.Where(l => false);
+            }
+        }
+
         return View(await loans.ToListAsync());
     }
 
@@ -56,8 +84,24 @@ public class LoansController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,LoanDate,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
     {
+        var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
+        if (user == null)
+        {
+            return Challenge();
+        }
+
+        if (User.IsInRole("Reader"))
+        {
+            var reader = await _readerRepository.GetReaderByUserIdAsync(user.Id);
+            if (reader == null)
+            {
+                return NotFound();
+            }
+            loan.ReaderId = reader.Id; 
+            ModelState.Remove("ReaderId"); 
+        }
+
         bool hasOverdueLoans = await _loanRepository.HasUserOverdueLoansAsync(loan.ReaderId);
-           
         if (hasOverdueLoans)
         {
             ModelState.AddModelError(string.Empty, "This patron has overdue loans and cannot borrow " +
@@ -65,11 +109,12 @@ public class LoansController : Controller
         }
 
         bool hasReachedLoanLimit = await _loanRepository.HasUserUnreturnedLoansAsync(loan.ReaderId, loan.BookId);
-        if(hasReachedLoanLimit)
+        if (hasReachedLoanLimit)
         {
             ModelState.AddModelError(string.Empty, "This patron has reached the maximum limit of active loans " +
                 "for their type and cannot borrow any new items until they return some of their current loans.");
         }
+
         if (ModelState.IsValid)
         {
             bool success = await _loanRepository.CreateLoanWithStockUpdateAsync(loan);
@@ -80,8 +125,19 @@ public class LoansController : Controller
             ModelState.AddModelError("", "The loan could not be created. The reader has reached the maximum limit " +
                 "of active loans for their type, or the book is out of stock.");
         }
+
         ViewBag.BookId = _bookRepository.GetComboBoxBooks();
-        ViewBag.ReaderId = _readerRepository.GetComboBoxReaders();
+
+        if (User.IsInRole("Reader"))
+        {
+            var reader = await _readerRepository.GetReaderByUserIdAsync(user.Id);
+            ViewBag.ReaderId = new SelectList(new List<object> { reader }, "Id", "Name", reader.Id);
+        }
+        else
+        {
+            ViewBag.ReaderId = _readerRepository.GetComboBoxReaders();
+        }
+
         return View(loan);
     }
 

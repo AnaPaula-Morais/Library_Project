@@ -1,6 +1,7 @@
 
 using Library_Project.Data;
 using Library_Project.Data.Entities;
+using Library_Project.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -11,23 +12,43 @@ public class ReservationsController : Controller
 {
     private readonly DataContext _context;
     private readonly IBookRepository _bookRepository;
+    private readonly IUserHelper _userHelper;
+    private readonly IReaderRepository _readerRepository;
 
-    public ReservationsController(DataContext context, IBookRepository bookRepository)
+    public ReservationsController(DataContext context, IBookRepository bookRepository, IUserHelper userHelper,
+        IReaderRepository readerRepository)
     {
         _context = context;
         _bookRepository = bookRepository;
+        _userHelper = userHelper;
+        _readerRepository = readerRepository;
     }
 
     // GET: RESERVATIONS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
-        var reservations = await _context.Reservations
+        var currentUser = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
+
+        var reservations = _context.Reservations
             .Include(r => r.Reader)
             .Include(b => b.Book)
-            .ToListAsync();
-        return View(reservations);
-    }
+            .AsQueryable();
 
+        if (User.IsInRole("Reader"))
+        {
+            var reader = await _readerRepository.GetReaderByUserIdAsync(currentUser.Id);
+            if (reader != null)
+            {
+                reservations = reservations.Where(r => r.ReaderId == reader.Id);
+
+            }
+            else
+            {
+                reservations = reservations.Where(r => false);
+            }
+        }
+        return View(await reservations.ToListAsync());
+    }
     // GET: RESERVATIONS/Details/5
     public async Task<IActionResult> Details(int? id)
     {
@@ -51,19 +72,39 @@ public class ReservationsController : Controller
     // GET: RESERVATIONS/Create
     public async Task<IActionResult> Create()
     {
+        var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
+        if(user == null)
+        { 
+            return Challenge();
+        }
         var unavailableBooks = await _context.Books
             .Where(b => b.Stock <= 0)
             .Select(b => new { b.Id, b.Title })
             .ToListAsync();
 
         ViewBag.BookId = new SelectList(unavailableBooks, "Id", "Title");
-        ViewBag.ReaderId = new SelectList(_context.Readers, "Id", "Name");
+        
 
         var reservation = new Reservation
         {
             ReservationDate = DateTime.Now,
             isReturned = false
         };
+
+        if (User.IsInRole("Reader"))
+        {
+            var reader = await _readerRepository.GetReaderByUserIdAsync(user.Id);
+            if (reader == null)
+            {
+                return NotFound();
+            }
+
+            reservation.ReaderId = reader.Id;
+        }
+        else
+        {
+            ViewBag.ReaderId = new SelectList(_context.Readers, "Id", "Name");
+        }
         return View(reservation);
     }
 
@@ -72,16 +113,28 @@ public class ReservationsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Reader,ReaderId,Book,BookId,isReturned,ReservationDate")] Reservation reservation)
+    public async Task<IActionResult> Create([Bind("Id,ReaderId,BookId,isReturned,ReservationDate")] Reservation reservation)
     {
+        var currentUser = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
+
+        if (User.IsInRole("Reader"))
+        {
+            var reader = await _readerRepository.GetReaderByUserIdAsync(currentUser.Id);
+            if (reader == null)
+            {
+                return NotFound();
+            }
+            reservation.ReaderId = reader.Id; 
+        }
+
         var book = await _bookRepository.GetByIdAsync(reservation.BookId);
 
-        if(book == null)
+        if (book == null)
         {
             return NotFound();
         }
 
-        if(book.Stock > 0)
+        if (book.Stock > 0)
         {
             ModelState.AddModelError(string.Empty, "This book still has copies available for loan, so it cannot be reserved.");
         }
@@ -90,7 +143,7 @@ public class ReservationsController : Controller
         int activeReservationsCount = await _context.Reservations
             .CountAsync(r => r.ReaderId == reservation.ReaderId && !r.isReturned);
 
-        if(activeReservationsCount >= maxActiveReservations)
+        if (activeReservationsCount >= maxActiveReservations)
         {
             ModelState.AddModelError(string.Empty, $"This reader has reached the maximum limit of " +
                 $"{maxActiveReservations} active reservations.");
@@ -106,13 +159,13 @@ public class ReservationsController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var unavailableBooks = await _context.Books
-            .Where(b => b.Stock <= 0)
-            .Select(b => new { b.Id, b.Title })
-            .ToListAsync();
+        ViewBag.BookId = new SelectList(_context.Books, "Id", "Title", reservation.BookId);
 
-        ViewBag.BookId = new SelectList(_context.Books, "Value", "Text", reservation.BookId);
-        ViewBag.ReaderId = new SelectList(_context.Readers, "Value", "Text", reservation.ReaderId);
+        if (!User.IsInRole("Reader"))
+        {
+            ViewBag.ReaderId = new SelectList(_context.Readers, "Id", "Name", reservation.ReaderId);
+        }
+
         return View(reservation);
     }
 

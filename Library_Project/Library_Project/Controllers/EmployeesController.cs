@@ -61,9 +61,16 @@ namespace Library_Project.Controllers
                         return View(model);
                     }
 
+                    var createdUser = await _userManager.FindByEmailAsync(model.Username);
+                    if(createdUser != null)
+                    {
+                        createdUser.EmailConfirmed = true;
+                        await _userManager.UpdateAsync(createdUser);
+                    }
+
                     await _userHelper.AddUserToRoleAsync(user, "Employee");
                     TempData["SucessMessage"] = "Employee successfully created!";
-                    return RedirectToAction("Index", "Home");
+                    return RedirectToAction(nameof(Index));
                 }
 
                 ModelState.AddModelError(string.Empty, "This email is already registered.");

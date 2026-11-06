@@ -22,8 +22,20 @@
                         </div>
 
                         <div class="form-group mb-3">
-                            <label asp-for="ReaderId" class="control-label">Reader</label>
-                            <select asp-for="ReaderId" class="form-control" asp-items="ViewBag.ReaderId"></select>
+                            <label class="control-label">Reader</label>
+
+                            @if (User.IsInRole("Reader"))
+                            {
+                                <input type="hidden" asp-for="ReaderId" />
+                                <input type="text" class="form-control" value="@User.Identity.Name" disabled />
+                                
+                            }
+                            else
+                            {
+                                <select asp-for="ReaderId" class="form-control" asp-items="ViewBag.ReaderId">
+                                    <option value="">[Select a reader...]</option>
+                                </select>
+                            }
                             <span asp-validation-for="ReaderId" class="text-danger"></span>
                         </div>
 

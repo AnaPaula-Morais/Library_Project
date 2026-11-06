@@ -6,6 +6,7 @@ namespace Library_Project.Data
     public interface IReaderRepository:IGenericRepository<Reader>
     {
         IEnumerable<SelectListItem> GetComboBoxReaders();
-       
+
+        Task<Reader> GetReaderByUserIdAsync(string userId);
     }
 }

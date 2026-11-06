@@ -75,7 +75,7 @@ namespace Library_Project.Controllers
         public async Task<IActionResult> Register(RegisterNewUserViewModel model)
         {
             if (ModelState.IsValid)
-            {
+            { 
                 var user = await _userHelper.GetUserByEmailAsync(model.Username);
                 if (user == null)
                 {
@@ -301,7 +301,7 @@ namespace Library_Project.Controllers
                     "Account",
                     new { token = myToken }, protocol: HttpContext.Request.Scheme);
 
-                Response response = _mailHelper.SendMail(model.Email, "Shop Password Reset", $"<h1>Shop Password Reset</h1>" +
+                Response response = _mailHelper.SendMail(model.Email, "Shop Password Reset", $"<h1>Library Password Reset</h1>" +
                 $"To reset the password click in this link:</br></br>" +
                 $"<a href = \"{link}\">Reset Password</a>");
 
