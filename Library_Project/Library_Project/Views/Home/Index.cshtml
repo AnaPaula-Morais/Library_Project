@@ -2,58 +2,164 @@
 
 @{
     Layout = ViewBag.Layout ?? "_PublicLayout";
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Open Page Bookstore - Discover your next book";
 }
 
-<div class="bg-primary text-white mb-5 rounded-4 shadow-sm px-4 position-relative overflow-hidden d-flex align-items-center justify-content-center" 
-     style="min-height: 350px; background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/images/ImageBanner.png') center/cover no-repeat;">
-    
-    <div class="container text-center position-relative" style="z-index: 2;">
-        <h1 class="display-5 fw-bold mb-0">Welcome to Open Page Bookstore</h1>
-    </div>
-    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("Employee")))
-    {
-        <div class="position-absolute top-0 end-0 m-4" style="z-index: 10;">
-            <a class="btn btn-light shadow-sm fw-semibold text-primary px-3 py-2 rounded-pill" asp-controller="Home" asp-action="Dashboard">
-                <i class="bi bi-speedometer2 me-1"></i> Management Dashboard
-            </a>
+<div class="position-relative text-white overflow-hidden py-5 mb-5 rounded-4 shadow-lg"
+     style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.6), rgba(30, 41, 59, 0.7)), url('/images/ImageBanner.png') center/cover no-repeat; min-height: 520px; display: flex; align-items: center;">
+
+    <div class="container position-relative py-5" style="z-index: 2;">
+        <div class="row align-items-center">
+            <div class="col-lg-7 text-center text-lg-start">
+                <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill mb-3 shadow-sm">
+                    <i class="bi bi-star-fill me-1"></i> Your New Literary Experience
+                </span>
+                <h1 class="display-3 fw-bold mb-3 lh-tight">Explore, Reserve, and Read Without Limits.</h1>
+                <p class="lead text-light mb-4 opacity-9">
+                    Welcome to <strong>Open Page Bookstore</strong>.Visit our site to discover incredible works and manage your reading all in one place..
+                </p>
+                <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
+                    <a href="#catalog" class="btn btn-light text-primary fw-bold px-4 py-3 rounded-pill shadow">
+                        <i class="bi bi-compass me-2"></i>View Catalog
+                    </a>
+                    @if (!User.Identity.IsAuthenticated)
+                    {
+                        <a class="btn btn-outline-light fw-bold px-4 py-3 rounded-pill" asp-controller="Account" asp-action="Register">
+                            <i class="bi bi-person-plus me-2"></i>Create a Free Account
+                        </a>
+                    }
+                    else if (User.IsInRole("Admin") || User.IsInRole("Employee"))
+                    {
+                        <a class="btn btn-light text-primary fw-bold px-4 py-3 rounded-pill" asp-controller="Home" asp-action="Dashboard">
+                            <i class="bi bi-speedometer2 me-2"></i>Management Dashboard
+                        </a>
+                    }
+                </div>
+            </div>
         </div>
-    }
+    </div>
 </div>
 
-<div class="container pb-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="fw-bold text-dark mb-0">
-            <i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Available Books
-        </h3>
+@if (!User.Identity.IsAuthenticated)
+{
+    <div class="container mb-5 py-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-dark">How the Library Works</h2>
+            <p class="text-muted">Three simple steps to start reading today..</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 bg-white">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-search fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">1. Find the Book</h5>
+                    <p class="text-muted small mb-0">Browse through the categories and discover novels, biographies, technical manuals, and much more.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 bg-white">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-check2-circle fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">2. Check Availability</h5>
+                    <p class="text-muted small mb-0">Check real-time stock and secure the book you want instantly.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 bg-white">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-journal-check fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">3. Enjoy Your Reading</h5>
+                    <p class="text-muted small mb-0">Register, track your active reading, and develop your knowledge.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+<div id="catalog" class="container pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">
+                <i class="bi bi-grid-fill text-primary me-2"></i>Book catalog
+            </h3>
+            <p class="text-muted small mb-0">Explore the works on our virtual bookshelf.</p>
+        </div>
     </div>
 
-    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-3 g-2">
-        @foreach (var book in Model)
-        {
-            <div class="col">
-                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative">
-                    
-                    <div class="position-absolute top-0 end-0 m-3" style="z-index: 5;">
-                        <span class="badge bg-primary bg-opacity-75 text-white fw-semibold px-2 py-1">
-                            @(book.Category?.Name ?? "Uncategorized")
-                        </span>
-                    </div>
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+            <i class="bi bi-journal-x display-4 text-muted mb-3"></i>
+            <h5 class="text-muted fw-semibold">No books available at the moment.</h5>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+            @foreach (var book in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative transition-card">
 
-                    <div class="card-body p-4 d-flex flex-column">
-                        <h5 class="fw-bold text-dark mb-1">@book.Title</h5>
-                        <p class="text-muted small mb-3">por <span class="fw-semibold text-secondary">@book.Author</span></p>
-
-                        <div class="mt-auto">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge @(book.Stock > 0 ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger") border px-2 py-1">
-                                    Estoque: @book.Stock
+                        <div class="bg-light text-center py-4 position-relative" style="height: 140px;">
+                            <i class="bi bi-book display-4 text-secondary opacity-50"></i>
+                            <div class="position-absolute top-0 end-0 m-3" style="z-index: 5;">
+                                <span class="badge bg-primary text-white fw-semibold px-3 py-1 rounded-pill shadow-sm">
+                                    @(book.Category?.Name ?? "Geral")
                                 </span>
+                            </div>
+                        </div>
+
+                        <div class="card-body p-4 d-flex flex-column">
+                            <h5 class="fw-bold text-dark mb-1 text-truncate" title="@book.Title">@book.Title</h5>
+                            <p class="text-muted small mb-3">por <span class="fw-semibold text-secondary">@book.Author</span></p>
+
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge @(book.Stock > 0 ? "bg-success-subtle text-success border border-success-subtle" : "bg-danger-subtle text-danger border border-danger-subtle") px-3 py-1 rounded-pill">
+                                        <i class="bi @(book.Stock > 0 ? "bi-check-circle me-1" : "bi-x-circle me-1")"></i>
+                                        Stock: @book.Stock
+                                    </span>
+                                </div>
+                                
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        }
-    </div>
+            }
+        </div>
+    }
 </div>
+
+@if (!User.Identity.IsAuthenticated)
+{
+    <div class="container mb-5">
+        <div class="p-5 rounded-4 text-white text-center shadow-lg position-relative overflow-hidden" style="background: linear-gradient(135deg, #1e293b, #0d6efd);">
+            <div class="position-relative" style="z-index: 2;">
+                <h2 class="fw-bold mb-3">Ready to begin your literary journey?</h2>
+                <p class="lead text-light mb-4 opacity-9 max-w mx-auto">Register now in seconds and gain full access to managing your readings and reservations.</p>
+                <a class="btn btn-light text-primary fw-bold px-5 py-3 rounded-pill shadow" asp-controller="Account" asp-action="Register">
+                    <i class="bi bi-rocket-takeoff me-2"></i>Create an Account for Free
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <style>
+        .transition-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+
+            .transition-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+            }
+    </style>
+}
