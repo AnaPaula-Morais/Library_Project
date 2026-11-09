@@ -48,6 +48,35 @@ namespace Library_Project.Controllers
         [Authorize(Roles = "Admin, Employee")]
         public async Task<IActionResult> Dashboard()
         {
+            var alerts = new List<string>();
+
+            var recentReaderCount = await _context.Readers
+                .CountAsync();
+
+            var pendingReservations = await _context.Reservations
+                .Include(r => r.Book)
+                .Include(r => r.Reader)
+                .Where(r => !r.isReturned)
+                .OrderBy(r => r.ReservationDate)
+                .Take(5)
+                .ToListAsync();
+
+            foreach(var reservation in pendingReservations)
+            {
+                alerts.Add($"Pending Reservation: {reservation.Book?.Title} reserved by {reservation.Reader?.Name} on {reservation.ReservationDate.ToShortDateString()}");
+            }
+
+            var overdueLoans = await _loanRepository.GetAllWithBookAndReader()
+                .Where(l => !l.Returned && l.DueDate < DateTime.Now)
+                .ToListAsync();
+
+            foreach (var loan in overdueLoans)
+            {
+                alerts.Add($"Overdue Loan: {loan.Book?.Title} borrowed by {loan.Reader?.Name} was due on {loan.DueDate.ToShortDateString()}");
+            }
+
+            ViewBag.SystemAlerts = alerts;
+
             var reservations = await _context.Reservations
                 .Include(r => r.Book)
                 .Include(r => r.Reader)

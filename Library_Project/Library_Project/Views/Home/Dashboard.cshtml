@@ -10,6 +10,29 @@
     <h2>Activity and Alerts Dashboard</h2>
     <p class="text-muted">Visual management of library reservations and deadlines.</p>
 
+    <div class="card shadow-sm mb-4 border-primary">
+        <div class="card-header bg-primary text-white d-flex align-items-center">
+            <i class="bi bi-bell-fill me-2"></i>
+            <h5 class="mb-0">Recent Alerts and Notifications</h5>
+        </div>
+        <div class="card-body">
+            @if (ViewBag.SystemAlerts != null && ((List<string>)ViewBag.SystemAlerts).Any())
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var alert in (List<string>)ViewBag.SystemAlerts)
+                    {
+                        <div class="list-group-item d-flex align-items-center">
+                            <span class="me-3">@Html.Raw(alert)</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">There are no new alerts or pending notifications at this time.</p>
+            }
+        </div>
+    </div>
     <div class="card shadow-sm p-3">
         <div id="Schedule" style="min-height: 650px;"></div>
     </div>

@@ -48,13 +48,27 @@ namespace Library_Project.Controllers
             {
                 return View(model);
             }
+
             var result = await _userHelper.LoginAsync(model);
+
             if (result.Succeeded)
             {
                 if (this.Request.Query.Keys.Contains("ReturnUrl"))
                 {
                     return Redirect(this.Request.Query["ReturnUrl"].First());
                 }
+
+                var user = await _userHelper.GetUserByEmailAsync(model.Username);
+
+                if(user != null)
+                {
+                    if (await _userHelper.IsUserInRoleAsync(user, "Admin") || 
+                        await _userHelper.IsUserInRoleAsync(user, "Employee"))
+                    {
+                        return RedirectToAction("Dashboard", "Home");
+                    }
+                }
+
                 return this.RedirectToAction("Index", "Home");
             }
             this.ModelState.AddModelError(string.Empty, "Failed to login.");
