@@ -40,8 +40,9 @@ namespace Library_Project.Data
         {
             return await _context.Loans
                 .Include(l => l.Book)
-                .Include(l => l.Reader)
+                .ThenInclude(b => b.Category)
                 .Where(l => l.Reader.Id == readerId)
+                .OrderByDescending(l => l.LoanDate)
                 .ToListAsync();
         }
 

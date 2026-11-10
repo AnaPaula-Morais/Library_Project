@@ -8,7 +8,6 @@ namespace Library_Project.Controllers.API
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class ReadingsController : Controller
     {
         private readonly ILoanRepository _loanRepository;
@@ -29,19 +28,19 @@ namespace Library_Project.Controllers.API
             if (User.IsInRole("Reader"))
             {
                 var currentUser = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
-                if(currentUser == null)
+                if (currentUser == null)
                 {
                     return Unauthorized();
                 }
 
                 var reader = await _readerRepository.GetReaderByUserIdAsync(currentUser.Id);
 
-                if(reader == null || reader.Id != readerId)
+                if (reader == null || reader.Id != readerId)
                 {
                     return Forbid();
                 }
             }
-          
+
             var loans = await _loanRepository.GetByReaderIdAsync(readerId);
 
             var readings = loans.Select(l => new Reading

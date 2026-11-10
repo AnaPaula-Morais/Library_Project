@@ -290,4 +290,24 @@ public class LoansController : Controller
     {
         return await _loanRepository.ExistAsync(id);
     }
+
+    [Authorize(Roles = "Reader")]
+    public async Task<IActionResult> ReaderHistory()
+    {
+        var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
+        if (user == null)
+        {
+            return Challenge();
+        }
+
+        var reader = await _readerRepository.GetReaderByUserIdAsync(user.Id);
+        if (reader == null)
+        {
+            return NotFound();
+        }
+
+        ViewBag.ReaderId = reader.Id;
+
+        return View();
+    }
 }

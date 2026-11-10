@@ -117,6 +117,7 @@
                         <i class="bi bi-arrow-left-right me-2"></i> Loans
                     </a>
                 </li>
+               
                 @if (User.Identity.IsAuthenticated && (User.IsInRole("Employee") || User.IsInRole("Reader"))) 
                 {
                     <li class="nav-item">
@@ -126,6 +127,14 @@
                     </li>
                 }
                 
+                 @if(User.Identity.IsAuthenticated && User.IsInRole("Reader"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" asp-area="" asp-controller="Loans" asp-action="ReaderHistory">
+                            <i class="bi bi-clock-history me-2"></i> My History
+                        </a>
+                    </li>
+                }
 
                 @if (this.User.Identity.IsAuthenticated && this.User.IsInRole("Admin"))
                 {
