@@ -13,14 +13,23 @@ public class LoansController : Controller
     private readonly IBookRepository _bookRepository;
     private readonly IReaderRepository _readerRepository;
     private readonly IUserHelper _userHelper;
+    private readonly IReservationRepository _reservationRepository;
+
+    private readonly IMailHelper _mailHelper;
+
+    private readonly DataContext _context;
 
     public LoansController(ILoanRepository loanRepository, IBookRepository bookRepository,
-        IReaderRepository readerRepository, IUserHelper userHelper)
+        IReaderRepository readerRepository, IUserHelper userHelper, IReservationRepository reservationRepository,
+        IMailHelper mailHelper, DataContext context)
     {
         _loanRepository = loanRepository;
         _bookRepository = bookRepository;
         _readerRepository = readerRepository;
         _userHelper = userHelper;
+        _reservationRepository = reservationRepository;
+        _mailHelper = mailHelper;
+        _context = context;
     }
 
     // GET: LOANS
@@ -145,6 +154,8 @@ public class LoansController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Return(int id)
     {
+        var loan = await _loanRepository.GetByIdAsync(id);
+        
         bool success = await _loanRepository.RegisterReturnAsync(id);
         if (!success)
         {
@@ -153,6 +164,10 @@ public class LoansController : Controller
         else
         {
             TempData["SuccessMessage"] = "Return registered successfully.";
+            if(loan != null)
+            {
+                await CheckAndNotifyReservationAsync(loan.BookId);
+            }
         }
 
         return RedirectToAction(nameof(Index));
@@ -309,5 +324,32 @@ public class LoansController : Controller
         ViewBag.ReaderId = reader.Id;
 
         return View();
+    }
+
+    public async Task CheckAndNotifyReservationAsync(int bookId)
+    {
+        var reservation = await _context.Reservations
+            .Include(r => r.Reader)
+            .ThenInclude(rd => rd.User)
+            .Include(r => r.Book)
+            .Where(r => r.BookId == bookId && !r.isReturned)
+            .OrderBy(r => r.ReservationDate)
+            .FirstOrDefaultAsync();
+        if (reservation != null && reservation.Reader?.User != null)
+        {
+            string readerEmail = reservation.Reader.User.Email;
+            string bookTitle = reservation.Book?.Title ?? "Livro";
+
+            string subject = "Livro Reservado Disponível!";
+            string body = $"<h1>Olá, {reservation.Reader.Name}</h1>" +
+                          $"<p>O livro <strong>{bookTitle}</strong> que tinha reservado acabou de ficar disponível na biblioteca!</p>" +
+                          $"<p>Pode agora proceder ao levantamento do exemplar.</p>";
+
+            _mailHelper.SendMail(readerEmail, subject, body);
+
+            reservation.isReturned = true;
+            _context.Reservations.Update(reservation);
+            await _context.SaveChangesAsync();
+        }
     }
 }
