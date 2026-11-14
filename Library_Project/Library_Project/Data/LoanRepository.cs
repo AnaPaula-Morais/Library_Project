@@ -108,7 +108,19 @@ namespace Library_Project.Data
             }
 
             loan.Returned = true;
-            loan.ReturnDate = DateTime.Today;
+            loan.ReturnDate ??= DateTime.Today;
+
+            DateTime today = DateTime.Today;
+            if(today > loan.DueDate.Date)
+            {
+                int delayDays = (today - loan.DueDate.Date).Days;
+                decimal dailyFeeRate = 0.50m; 
+                loan.Fee = delayDays * dailyFeeRate;
+            }
+            else
+            {
+                loan.Fee = 0;
+            }
 
             if (loan.Book != null)
             {
