@@ -290,7 +290,7 @@ public class LoansController : Controller
         if (loan != null)
         {
             var book = await _bookRepository.GetByIdAsync(loan.BookId);
-            if(book != null)
+            if(book != null && !loan.Returned)
             {
                 book.Stock++;
                 await _bookRepository.UpdateAsync(book);
