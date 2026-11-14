@@ -44,16 +44,31 @@
 
                         <div class="mb-4">
                         <small class="text-uppercase text-muted fw-bold tracking-wide">Status</small>
-                        <div>
-                            @if (Model.isReturned)
-                            {
-                                <span class="badge bg-success">Returned / Completed</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-warning text-dark">Active Reservation</span>
-                            }
-                        </div>
+                            <div class="mb-4">
+                                <small class="text-uppercase text-muted fw-bold tracking-wide">Status</small>
+                                <div>
+                                    @if (Model.Status == Library_Project.Data.Enums.ReservationStatus.Fulfilled)
+                                    {
+                                        <span class="badge bg-success">Completed</span>
+                                    }
+                                    else if (Model.Status == Library_Project.Data.Enums.ReservationStatus.Available)
+                                    {
+                                        <span class="badge bg-info text-dark">Available for Pickup</span>
+                                    }
+                                    else if (Model.Status == Library_Project.Data.Enums.ReservationStatus.Cancelled)
+                                    {
+                                        <span class="badge bg-secondary">Cancelled</span>
+                                    }
+                                    else if (Model.Status == Library_Project.Data.Enums.ReservationStatus.Expired)
+                                    {
+                                        <span class="badge bg-danger">Expired</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    }
+                                </div>
+                            </div>
                     </div>
 
                     

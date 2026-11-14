@@ -5,7 +5,6 @@
     ViewData["Title"] = "Details";
 }
 
-
 <div class="container py-4">
     <div class="row justify-content-center">
         <div class="col-md-8">
@@ -27,7 +26,7 @@
                         <div class="col-md-6">
                             <div class="p-3 bg-light rounded-3">
                                 <small class="text-muted fw-semibold d-block">
-                                    <i class="bi bi-person me-1"></i>Book
+                                    <i class="bi bi-book me-1"></i>Book
                                 </small>
                                 <span class="fs-5 text-dark fw-medium">@(Model.Book?.Title ?? "Unspecified book")</span>
                             </div>
@@ -36,22 +35,47 @@
                         <div class="col-md-6">
                             <div class="p-3 bg-light rounded-3">
                                 <small class="text-muted fw-semibold d-block">
-                                    <i class="bi bi-building me-1"></i>Reservation Date
+                                    <i class="bi bi-calendar-event me-1"></i>Reservation Date
                                 </small>
                                 <span class="fs-5 text-dark fw-medium">@Model.ReservationDate.ToString("dd/MM/yyyy HH:mm")</span>
                             </div>
                         </div>
+                    </div>
 
+                    @if (Model.PickupDeadline.HasValue)
+                    {
                         <div class="mb-4">
+                            <div class="p-3 bg-info bg-opacity-10 border border-info rounded-3">
+                                <small class="text-info fw-bold text-uppercase d-block">
+                                    <i class="bi bi-clock-history me-1"></i>Pickup Deadline
+                                </small>
+                                <span class="fs-5 text-dark fw-bold">@Model.PickupDeadline.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mb-4">
                         <small class="text-uppercase text-muted fw-bold tracking-wide">Status</small>
                         <div>
-                            @if (Model.isReturned)
+                            @if (Model.Status == Library_Project.Data.Enums.ReservationStatus.Fulfilled)
                             {
-                                <span class="badge bg-success">Returned / Completed</span>
+                                <span class="badge bg-success">Completed</span>
+                            }
+                            else if (Model.Status == Library_Project.Data.Enums.ReservationStatus.Available)
+                            {
+                                <span class="badge bg-info text-dark">Available for Pickup</span>
+                            }
+                            else if (Model.Status == Library_Project.Data.Enums.ReservationStatus.Cancelled)
+                            {
+                                <span class="badge bg-secondary">Cancelled</span>
+                            }
+                            else if (Model.Status == Library_Project.Data.Enums.ReservationStatus.Expired)
+                            {
+                                <span class="badge bg-danger">Expired</span>
                             }
                             else
                             {
-                                <span class="badge bg-warning text-dark">Active Reservation</span>
+                                <span class="badge bg-warning text-dark">Pending</span>
                             }
                         </div>
                     </div>
@@ -60,11 +84,12 @@
                         <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning fw-bold">
                             <i class="bi bi-pencil me-1"></i> Edit Reservation
                         </a>
-                        <a asp-action="Index" class="btn btn-success"> <i class="bi bi-arrow-left"></i> Back to List</a>
+                        <a asp-action="Index" class="btn btn-success"> 
+                            <i class="bi bi-arrow-left me-1"></i> Back to List
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-

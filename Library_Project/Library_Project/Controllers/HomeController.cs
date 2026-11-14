@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Library_Project.Data;
 using Library_Project.Data.Entities;
+using Library_Project.Data.Enums;
 using Library_Project.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -56,12 +57,12 @@ namespace Library_Project.Controllers
             var pendingReservations = await _context.Reservations
                 .Include(r => r.Book)
                 .Include(r => r.Reader)
-                .Where(r => !r.isReturned)
+                .Where(r => r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Available)
                 .OrderBy(r => r.ReservationDate)
                 .Take(5)
                 .ToListAsync();
 
-            foreach(var reservation in pendingReservations)
+            foreach (var reservation in pendingReservations)
             {
                 alerts.Add($"Pending Reservation: {reservation.Book?.Title} reserved by {reservation.Reader?.Name} on {reservation.ReservationDate.ToShortDateString()}");
             }

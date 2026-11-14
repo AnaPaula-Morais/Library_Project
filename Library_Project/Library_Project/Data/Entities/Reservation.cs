@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Library_Project.Data.Enums;
 
 namespace Library_Project.Data.Entities
 {
@@ -13,9 +14,11 @@ namespace Library_Project.Data.Entities
 
         public int BookId { get; set; }
 
-        public bool isReturned { get; set; }
-
         [Display(Name = "Reservation Date")]
         public DateTime ReservationDate { get; set; }
+
+        public ReservationStatus Status { get; set; } = ReservationStatus.Pending;
+
+        public DateTime? PickupDeadline { get; set; }
     }
 }

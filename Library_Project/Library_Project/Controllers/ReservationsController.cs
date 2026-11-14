@@ -1,6 +1,7 @@
 
 using Library_Project.Data;
 using Library_Project.Data.Entities;
+using Library_Project.Data.Enums;
 using Library_Project.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -88,7 +89,7 @@ public class ReservationsController : Controller
         var reservation = new Reservation
         {
             ReservationDate = DateTime.Now,
-            isReturned = false
+            Status = ReservationStatus.Pending
         };
 
         if (User.IsInRole("Reader"))
@@ -141,7 +142,8 @@ public class ReservationsController : Controller
 
         int maxActiveReservations = 2;
         int activeReservationsCount = await _context.Reservations
-            .CountAsync(r => r.ReaderId == reservation.ReaderId && !r.isReturned);
+            .CountAsync(r => r.ReaderId == reservation.ReaderId && (r.Status == ReservationStatus.Pending 
+            || r.Status == ReservationStatus.Available));
 
         if (activeReservationsCount >= maxActiveReservations)
         {
@@ -152,7 +154,7 @@ public class ReservationsController : Controller
         if (ModelState.IsValid)
         {
             reservation.ReservationDate = DateTime.Now;
-            reservation.isReturned = false;
+            reservation.Status = ReservationStatus.Pending;
 
             await _context.AddAsync(reservation);
             await _context.SaveChangesAsync();

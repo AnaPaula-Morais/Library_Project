@@ -1,5 +1,6 @@
 using Library_Project.Data;
 using Library_Project.Data.Entities;
+using Library_Project.Data.Enums;
 using Library_Project.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -332,13 +333,16 @@ public class LoansController : Controller
             .Include(r => r.Reader)
             .ThenInclude(rd => rd.User)
             .Include(r => r.Book)
-            .Where(r => r.BookId == bookId && !r.isReturned)
+            .Where(r => r.BookId == bookId && r.Status == ReservationStatus.Pending)
             .OrderBy(r => r.ReservationDate)
             .FirstOrDefaultAsync();
         if (reservation != null && reservation.Reader?.User != null)
         {
             string readerEmail = reservation.Reader.User.Email;
             string bookTitle = reservation.Book?.Title ?? "Livro";
+
+            reservation.PickupDeadline = DateTime.Now.AddDays(3);
+            reservation.Status = ReservationStatus.Available;
 
             string subject = "Livro Reservado Disponível!";
             string body = $"<h1>Olá, {reservation.Reader.Name}</h1>" +
@@ -347,7 +351,6 @@ public class LoansController : Controller
 
             _mailHelper.SendMail(readerEmail, subject, body);
 
-            reservation.isReturned = true;
             _context.Reservations.Update(reservation);
             await _context.SaveChangesAsync();
         }
