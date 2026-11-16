@@ -81,6 +81,7 @@ public class LoansController : Controller
         return View(loan);
     }
 
+    [Authorize(Roles = "Admin, Employee")]
     // GET: LOANS/Create
     public IActionResult Create()
     {
@@ -90,6 +91,7 @@ public class LoansController : Controller
     }
 
     // POST: LOANS/Create
+    [Authorize(Roles = "Admin, Employee")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,LoanDate,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
@@ -158,6 +160,7 @@ public class LoansController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin, Employee")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Return(int id)
     {
@@ -181,6 +184,7 @@ public class LoansController : Controller
     }
 
     // GET: LOANS/Edit/5
+    [Authorize(Roles = "Admin, Employee")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -213,6 +217,7 @@ public class LoansController : Controller
     }
 
     // POST: LOANS/Edit/5
+    [Authorize(Roles = "Admin, Employee")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? id, [Bind("Id,LoanDate,DueDate,ReturnDate,BookId,ReaderId,Returned,Fee,FeePaid")] Loan loan)
@@ -272,6 +277,7 @@ public class LoansController : Controller
     }
 
     // GET: LOANS/Delete/5
+    [Authorize(Roles = "Admin, Employee")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -289,6 +295,7 @@ public class LoansController : Controller
     }
 
     // POST: LOANS/Delete/5
+    [Authorize(Roles = "Admin, Employee")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)

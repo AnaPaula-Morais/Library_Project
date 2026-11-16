@@ -51,7 +51,8 @@ namespace Library_Project.Controllers
                         FirstName = model.FirstName,
                         LastName = model.LastName,
                         Email = model.Username,
-                        UserName = model.Username
+                        UserName = model.Username,
+                        MustChangePassword = true
                     };
 
                     var result = await _userHelper.AddUserAsync(user, model.Password);

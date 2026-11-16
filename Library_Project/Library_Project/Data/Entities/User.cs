@@ -12,6 +12,8 @@ namespace Library_Project.Data.Entities
         [Display(Name = "Image")]
         public string ImageUrl { get; set; }
 
+        public bool MustChangePassword { get; set; }
+
         public string ImageFullPath => string.IsNullOrEmpty(ImageUrl)
            ? "/images/user/noImage.png"
            :(ImageUrl.StartsWith("http") ? ImageUrl : $"/{ImageUrl.TrimStart('~', '/').Replace('\\', '/')}");

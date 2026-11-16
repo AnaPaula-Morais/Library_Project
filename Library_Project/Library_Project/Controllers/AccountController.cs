@@ -53,21 +53,28 @@ namespace Library_Project.Controllers
 
             if (result.Succeeded)
             {
-                if (this.Request.Query.Keys.Contains("ReturnUrl"))
-                {
-                    return Redirect(this.Request.Query["ReturnUrl"].First());
-                }
-
                 var user = await _userHelper.GetUserByEmailAsync(model.Username);
 
                 if(user != null)
                 {
+                    if (user.MustChangePassword)
+                    {
+                        return RedirectToAction("ForceChangePassword", "Account");
+                    }
+
                     if (await _userHelper.IsUserInRoleAsync(user, "Admin") || 
                         await _userHelper.IsUserInRoleAsync(user, "Employee"))
                     {
                         return RedirectToAction("Dashboard", "Home");
                     }
                 }
+
+
+                if (this.Request.Query.Keys.Contains("ReturnUrl"))
+                {
+                    return Redirect(this.Request.Query["ReturnUrl"].First());
+                }
+
 
                 return this.RedirectToAction("Index", "Home");
             }
@@ -357,10 +364,51 @@ namespace Library_Project.Controllers
             this.ViewBag.Message = "User not found.";
             return View(model);
         }
+        [HttpGet]
+        public IActionResult ForceChangePassword()
+        {
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForceChangePassword(ForceChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = await _userHelper.GetUserByEmailAsync(User.Identity.Name);
+            if(user == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            var result = await _userHelper.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+            if (result.Succeeded)
+            {
+                user.MustChangePassword = false;
+                await _userHelper.UpdateUserAsync(user);
+
+                await _userHelper.LogoutAsync();
+
+                TempData["SuccessMessege"] = "Password changed successfully! Please log in again.";
+                return RedirectToAction("Login", "Account");
+            }
+
+            foreach(var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return View(model);
+        }
 
         public IActionResult NotAuthorized()
         {
             return View();
         }
+
+
     }
 }
