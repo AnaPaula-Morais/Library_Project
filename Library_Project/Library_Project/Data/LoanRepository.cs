@@ -15,7 +15,7 @@ namespace Library_Project.Data
             _context = context;
         }
 
-        public async Task<Loan> GetByIdAsync(int id)
+        public new async Task<Loan> GetByIdAsync(int id)
         {
             return await _context.Loans
                 .Include(l => l.Book)
@@ -23,7 +23,7 @@ namespace Library_Project.Data
                 .FirstOrDefaultAsync(l => l.Id == id);
         }
 
-        public async Task<bool> ExistAsync(int id)
+        public new async Task<bool> ExistAsync(int id)
         {
             return await _context.Loans.AnyAsync(l => l.Id == id);
         }

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Library_Project.Data.Enums;
 
 namespace Library_Project.Data.Entities
 {
@@ -27,7 +28,7 @@ namespace Library_Project.Data.Entities
 
         public TypeReader Type { get; set; }
 
-
-
+        public ReaderStatus Status { get; set; } = ReaderStatus.Registered;
     }
+
 }

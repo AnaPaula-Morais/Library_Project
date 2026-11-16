@@ -107,6 +107,12 @@ public class LoansController : Controller
             {
                 return NotFound();
             }
+
+            if(reader.Status != ReaderStatus.Approved)
+            {
+                ModelState.AddModelError(string.Empty, "Your account is still awaiting approval by an administrator, and you cannot take out loans.");
+            }
+
             loan.ReaderId = reader.Id; 
             ModelState.Remove("ReaderId"); 
         }

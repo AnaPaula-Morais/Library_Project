@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Library_Project.Data.Entities;
 using Library_Project.Data;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
+using Library_Project.Data.Enums;
 
 public class ReadersController : Controller
 {
@@ -22,6 +24,38 @@ public class ReadersController : Controller
         return View(await _readerRepository.GetAll().OrderBy(r => r.Name).ToListAsync());
     }
 
+    // GET: READERS/PendingApproval
+    [Authorize(Roles = "Admin, Employee")]
+    public async Task<IActionResult> PendingApproval()
+    {
+        var pendingReaders = await _readerRepository.GetAll()
+            .Where(r => r.Status != ReaderStatus.Approved)
+            .OrderBy(r => r.Name)
+            .ToListAsync();
+
+        return View(pendingReaders);
+    }
+
+    //POST: READERS/Approve/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Employee")]
+    public async Task<IActionResult> Approve(int id)
+    {
+        var reader = await _readerRepository.GetByIdAsync(id);
+        if (reader == null)
+        {
+            return NotFound();
+        }
+
+        reader.Status = ReaderStatus.Approved;
+        await _readerRepository.UpdateAsync(reader);
+        await _readerRepository.SaveAllAsync();
+
+        TempData["Success"] = $"Reader {reader.Name} approved successfully!";
+
+        return RedirectToAction(nameof(PendingApproval));
+    }
     // GET: READERS/Details/5
     public async Task<IActionResult> Details(int? id)
     {
@@ -55,6 +89,7 @@ public class ReadersController : Controller
     {
         if (ModelState.IsValid)
         {
+            reader.Status = ReaderStatus.Registered;
             await _readerRepository.CreateAsync(reader);
             return RedirectToAction(nameof(Index));
         }
@@ -107,8 +142,18 @@ public class ReadersController : Controller
         {
             try
             {
-                await _readerRepository.UpdateAsync(reader);
-                await _readerRepository.SaveAllAsync();
+                var existingReader = await _readerRepository.GetByIdAsync(id.Value);
+                if(existingReader != null)
+                {
+                    existingReader.Name = reader.Name;
+                    existingReader.Contact = reader.Contact;
+                    existingReader.EmailAddress = reader.EmailAddress;
+                    existingReader.Type = reader.Type;
+
+                    await _readerRepository.UpdateAsync(existingReader);
+                    await _readerRepository.SaveAllAsync();
+                }
+                
             }
             catch (DbUpdateConcurrencyException)
             {
