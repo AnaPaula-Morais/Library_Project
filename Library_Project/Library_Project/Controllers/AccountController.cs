@@ -320,7 +320,7 @@ namespace Library_Project.Controllers
                 var link = this.Url.Action(
                     "ResetPassword",
                     "Account",
-                    new { token = myToken }, protocol: HttpContext.Request.Scheme);
+                    new { token = myToken, username = model.Email }, protocol: HttpContext.Request.Scheme);
 
                 Response response = _mailHelper.SendMail(model.Email, "Shop Password Reset", $"<h1>Library Password Reset</h1>" +
                 $"To reset the password click in this link:</br></br>" +
@@ -339,9 +339,21 @@ namespace Library_Project.Controllers
         }
 
         [HttpGet]
-        public IActionResult ResetPassword(string token)
+        public IActionResult ResetPassword(string token, string userName)
         {
-            return View();
+            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(userName))
+            {
+                ModelState.AddModelError(string.Empty, "Invalid password reset token or user.");
+                return RedirectToAction("Index", "Home");
+            }
+
+            var model = new ResetPasswordViewModel
+            {
+                Token = token,
+                UserName = userName
+            };
+
+            return View(model);
         }
 
         [HttpPost]
@@ -408,7 +420,5 @@ namespace Library_Project.Controllers
         {
             return View();
         }
-
-
     }
 }
