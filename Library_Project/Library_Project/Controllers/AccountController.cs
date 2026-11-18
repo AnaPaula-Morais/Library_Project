@@ -192,6 +192,7 @@ namespace Library_Project.Controllers
                     if (response.Succeeded)
                     {
                         ViewBag.UserMessage = "User update!";
+                        model.ImageUrl = user.ImageUrl;
                     }
                     else
                     {
