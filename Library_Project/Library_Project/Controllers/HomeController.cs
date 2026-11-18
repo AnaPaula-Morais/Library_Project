@@ -1,12 +1,10 @@
 using System.Diagnostics;
 using Library_Project.Data;
-using Library_Project.Data.Entities;
 using Library_Project.Data.Enums;
 using Library_Project.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Syncfusion.EJ2.Schedule;
 
 namespace Library_Project.Controllers
 {
@@ -24,11 +22,24 @@ namespace Library_Project.Controllers
         }
 
         [AllowAnonymous]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString)
         {
-            var books = await _context.Books
+            ViewData["CurrentFilter"] = searchString;
+            var booksQuery =  _context.Books
                 .Include(b => b.Category)
-                .ToListAsync();
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                booksQuery = booksQuery.Where(b => 
+                b.Title.Contains(searchString) ||
+                b.Author.Contains(searchString) ||
+                b.Publisher.Contains(searchString) ||
+                b.Category.Name.Contains(searchString)
+                );
+            }
+
+            var books = await booksQuery.ToListAsync();
 
             if (User.Identity.IsAuthenticated && User.IsInRole("Reader"))
             {
@@ -40,7 +51,7 @@ namespace Library_Project.Controllers
             }
             else
             {
-                ViewBag.Layout = "_PublicLayout"; 
+                ViewBag.Layout = "_PublicLayout";
             }
 
             return View(books);

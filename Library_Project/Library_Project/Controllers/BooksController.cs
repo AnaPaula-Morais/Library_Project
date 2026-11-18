@@ -12,20 +12,40 @@ public class BooksController : Controller
     private readonly IBookRepository _bookRepository;
     private readonly ICategoryRepository _categoryRepository;
     private readonly IUserHelper _userHelper;
+    private readonly DataContext _context;
 
     public BooksController(IBookRepository bookRepository, ICategoryRepository categoryRepository,
-        IUserHelper userHelper)
+        IUserHelper userHelper, DataContext context )
     {
         _bookRepository = bookRepository;
         _categoryRepository = categoryRepository;
         _userHelper = userHelper;
+        _context = context;
     }
 
     [AllowAnonymous]
     // GET: BOOKS
-    public IActionResult Index()
+    public async Task<IActionResult> Index(string searchString)
     {
-        return View(_bookRepository.GetAll().OrderBy(b => b.Title));
+        //Guarda o valor da variável searchString no dicionário ViewData com a chave CurrentFilter, permitindo
+        //enviar o termo pesquisado do controlador para a view.
+        ViewData["CurrentFilter"] = searchString;
+        var booksQuery = _context.Books
+            .Include(b => b.Category)
+            .AsQueryable();
+
+        if (!string.IsNullOrEmpty(searchString))
+        {
+            booksQuery = booksQuery.Where(b =>
+            b.Title.Contains(searchString) ||
+            b.Author.Contains(searchString) ||
+            b.Publisher.Contains(searchString) ||
+            b.Category.Name.Contains(searchString)
+            );
+        }
+
+        var books = await booksQuery.ToListAsync();
+        return View(books);
     }
 
     [AllowAnonymous]
