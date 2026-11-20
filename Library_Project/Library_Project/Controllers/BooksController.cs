@@ -12,15 +12,13 @@ public class BooksController : Controller
     private readonly IBookRepository _bookRepository;
     private readonly ICategoryRepository _categoryRepository;
     private readonly IUserHelper _userHelper;
-    private readonly DataContext _context;
 
     public BooksController(IBookRepository bookRepository, ICategoryRepository categoryRepository,
-        IUserHelper userHelper, DataContext context )
+        IUserHelper userHelper)
     {
         _bookRepository = bookRepository;
         _categoryRepository = categoryRepository;
         _userHelper = userHelper;
-        _context = context;
     }
 
     [AllowAnonymous]
@@ -30,10 +28,8 @@ public class BooksController : Controller
         //Guarda o valor da variável searchString no dicionário ViewData com a chave CurrentFilter, permitindo
         //enviar o termo pesquisado do controlador para a view.
         ViewData["CurrentFilter"] = searchString;
-        var booksQuery = _context.Books
-            .Include(b => b.Category)
-            .AsQueryable();
-
+        var booksQuery = _bookRepository.GetAllWithCategory();
+         
         if (!string.IsNullOrEmpty(searchString))
         {
             booksQuery = booksQuery.Where(b =>
@@ -189,7 +185,7 @@ public class BooksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var book = await _bookRepository.GetByIdAsync(id);
+        var book = await _bookRepository.GetBookWithCategoryAsync(id);
         if (book != null)
         {
             bool hasLoans = await _bookRepository.HasLoansAsync(id);
@@ -197,6 +193,13 @@ public class BooksController : Controller
             if (hasLoans)
             {
                 ModelState.AddModelError(string.Empty, "This book cannot be deleted because it has a loan history.");
+                return View(book);
+            }
+
+            bool hasReservations = await _bookRepository.HasReservationsAsync(id);
+            if (hasReservations)
+            {
+                ModelState.AddModelError(string.Empty, "This book cannot be deleted because it has reservations associated with it.");
                 return View(book);
             }
             await _bookRepository.DeleteAsync(book);

@@ -43,5 +43,10 @@ namespace Library_Project.Data
             return await _context.Loans.AnyAsync(l => l.Book.Id == bookId);
         }
 
+        public async Task<bool> HasReservationsAsync(int bookId)
+        {
+            return await _context.Reservations.AnyAsync(r => r.BookId == bookId);
+        }
+
     }
 }

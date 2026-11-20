@@ -13,5 +13,7 @@ namespace Library_Project.Data
 
         Task<bool> HasLoansAsync(int bookId);
 
+        Task<bool> HasReservationsAsync(int bookId);
+
     }
 }
