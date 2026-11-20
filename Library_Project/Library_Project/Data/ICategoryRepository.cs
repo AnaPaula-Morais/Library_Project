@@ -6,6 +6,9 @@ namespace Library_Project.Data
     public interface ICategoryRepository:IGenericRepository<Category>
     {
         IEnumerable<SelectListItem> GetComboBoxCategories();
+        Task<bool> HasBookAssociatedAsync(int categoryId);
+
+        Task<bool> HasBooksAssociatedAsync(int categoryId);
 
     }
 }

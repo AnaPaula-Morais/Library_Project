@@ -1,5 +1,6 @@
 ﻿using Library_Project.Data.Entities;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace Library_Project.Data
 {
@@ -27,6 +28,16 @@ namespace Library_Project.Data
             });
 
             return list;
+        }
+
+        public async Task<bool> HasBookAssociatedAsync(int categoryId)
+        {
+            return await _context.Books.AnyAsync(b => b.CategoryId == categoryId);
+        }
+
+        public async Task<bool> HasBooksAssociatedAsync(int categoryId)
+        {
+            return await _context.Books.AnyAsync(b => b.CategoryId == categoryId);
         }
     }
 }

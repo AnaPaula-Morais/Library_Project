@@ -9,18 +9,19 @@ using Microsoft.EntityFrameworkCore;
 [Authorize]
 public class CategoriesController : Controller
 {
-    private readonly DataContext _context;
+    private readonly ICategoryRepository _categoryRepository;
 
-    public CategoriesController(DataContext context)
+    public CategoriesController(ICategoryRepository categoryRepository)
     {
-        _context = context;
+        _categoryRepository = categoryRepository;
     }
 
     [AllowAnonymous]
     // GET: CATEGORYS
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Categories.ToListAsync());
+        var categories = await _categoryRepository.GetAll().ToListAsync();
+        return View(categories);
     }
 
     [AllowAnonymous]
@@ -32,8 +33,8 @@ public class CategoriesController : Controller
             return NotFound();
         }
 
-        var category = await _context.Categories
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var category = await _categoryRepository.GetByIdAsync(id.Value);
+            
         if (category == null)
         {
             return NotFound();
@@ -59,8 +60,7 @@ public class CategoriesController : Controller
     {
         if (ModelState.IsValid)
         {
-            _context.Add(category);
-            await _context.SaveChangesAsync();
+            await _categoryRepository.CreateAsync(category);
             return RedirectToAction(nameof(Index));
         }
         return View(category);
@@ -75,7 +75,7 @@ public class CategoriesController : Controller
             return NotFound();
         }
 
-        var category = await _context.Categories.FindAsync(id);
+        var category = await _categoryRepository.GetByIdAsync(id.Value);
         if (category == null)
         {
             return NotFound();
@@ -89,7 +89,7 @@ public class CategoriesController : Controller
     [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name")] Category category)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Name")] Category category)
     {
         if (id != category.Id)
         {
@@ -100,12 +100,11 @@ public class CategoriesController : Controller
         {
             try
             {
-                _context.Update(category);
-                await _context.SaveChangesAsync();
+                await _categoryRepository.UpdateAsync(category);
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!CategoryExists(category.Id))
+                if (!await _categoryRepository.ExistAsync(category.Id))
                 {
                     return NotFound();
                 }
@@ -128,8 +127,7 @@ public class CategoriesController : Controller
             return NotFound();
         }
 
-        var category = await _context.Categories
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var category = await _categoryRepository.GetByIdAsync(id.Value);
         if (category == null)
         {
             return NotFound();
@@ -142,16 +140,15 @@ public class CategoriesController : Controller
     [Authorize(Roles = "Admin")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var category = await _context.Categories.FindAsync(id);
+        var category = await _categoryRepository.GetByIdAsync(id);
         if (category == null)
         {
             return NotFound();
         }
 
-        bool hasBookAssociated = await _context.Books
-           .AnyAsync(b => b.CategoryId == id);
+        bool hasBookAssociated = await _categoryRepository.HasBookAssociatedAsync(id);
 
         if (hasBookAssociated)
         {
@@ -159,13 +156,8 @@ public class CategoriesController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        _context.Categories.Remove(category);
-        await _context.SaveChangesAsync();
+        await _categoryRepository.DeleteAsync(category);
         return RedirectToAction(nameof(Index));
     }
 
-    private bool CategoryExists(int? id)
-    {
-        return _context.Categories.Any(e => e.Id == id);
-    }
 }
