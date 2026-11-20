@@ -18,5 +18,7 @@ namespace Library_Project.Data
 
         Task<bool> HasUserUnreturnedLoansAsync(int readerId, int bookId);
 
+        Task<bool> HasUnpaidFeesAsync(int readerId);
+
     }
 }

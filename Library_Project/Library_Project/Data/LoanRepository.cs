@@ -56,6 +56,13 @@ namespace Library_Project.Data
                 return false;
             }
 
+            bool hasUnpaidFee = await HasUnpaidFeesAsync(loan.ReaderId);
+
+            if (hasUnpaidFee)
+            {
+                return false;
+            }
+
             var loanCount = await _context.Loans
                 .Where(l => l.ReaderId == loan.ReaderId && !l.Returned)
                 .CountAsync();
@@ -175,6 +182,12 @@ namespace Library_Project.Data
         {
             return await _context.Loans
                 .AnyAsync(l => l.ReaderId == readerId && l.BookId == bookId && !l.Returned);
+        }
+
+        public async Task<bool> HasUnpaidFeesAsync(int readerId)
+        {
+            return await _context.Loans
+                .AnyAsync(l => l.ReaderId == readerId && l.Fee > 0 && !l.FeePaid);
         }
     }
 }

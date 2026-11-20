@@ -18,11 +18,10 @@ public class LoansController : Controller
 
     private readonly IMailHelper _mailHelper;
 
-    private readonly DataContext _context;
 
     public LoansController(ILoanRepository loanRepository, IBookRepository bookRepository,
         IReaderRepository readerRepository, IUserHelper userHelper, IReservationRepository reservationRepository,
-        IMailHelper mailHelper, DataContext context)
+        IMailHelper mailHelper)
     {
         _loanRepository = loanRepository;
         _bookRepository = bookRepository;
@@ -30,13 +29,11 @@ public class LoansController : Controller
         _userHelper = userHelper;
         _reservationRepository = reservationRepository;
         _mailHelper = mailHelper;
-        _context = context;
     }
 
     // GET: LOANS
     public async Task<IActionResult> Index()
     {
-        var currentUser = await _readerRepository.GetReaderByUserIdAsync(User.Identity.Name);
         var loans = _loanRepository.GetAllWithBookAndReader();
 
         if (User.IsInRole("Reader"))
@@ -133,6 +130,12 @@ public class LoansController : Controller
                 "for their type and cannot borrow any new items until they return some of their current loans.");
         }
 
+        bool hasUnpaidFees = await _loanRepository.HasUnpaidFeesAsync(loan.ReaderId);
+        if (hasUnpaidFees)
+        {
+            ModelState.AddModelError(string.Empty, "This patron has unpaid fines and cannot borrow " +
+                "any new items until their fees are settled.");
+        }
         if (ModelState.IsValid)
         {
             bool success = await _loanRepository.CreateLoanWithStockUpdateAsync(loan);
@@ -342,13 +345,7 @@ public class LoansController : Controller
 
     public async Task CheckAndNotifyReservationAsync(int bookId)
     {
-        var reservation = await _context.Reservations
-            .Include(r => r.Reader)
-            .ThenInclude(rd => rd.User)
-            .Include(r => r.Book)
-            .Where(r => r.BookId == bookId && r.Status == ReservationStatus.Pending)
-            .OrderBy(r => r.ReservationDate)
-            .FirstOrDefaultAsync();
+        var reservation = await _reservationRepository.GetNextPendingReservationWithDetailsAsync(bookId);
         if (reservation != null && reservation.Reader?.User != null)
         {
             string readerEmail = reservation.Reader.User.Email;
@@ -364,8 +361,7 @@ public class LoansController : Controller
 
             _mailHelper.SendMail(readerEmail, subject, body);
 
-            _context.Reservations.Update(reservation);
-            await _context.SaveChangesAsync();
+            await _reservationRepository.UpdateAsync(reservation); 
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Library_Project.Data.Enums;
+﻿using Library_Project.Data.Entities;
+using Library_Project.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Library_Project.Data
@@ -19,6 +20,23 @@ namespace Library_Project.Data
             const int maxReservationsAllowed = 2;
 
             return activeReservationsCount >= maxReservationsAllowed;
+        }
+
+        public async Task<Reservation> GetNextPendingReservationWithDetailsAsync(int bookId)
+        {
+            return await _context.Reservations
+            .Include(r => r.Reader)
+            .ThenInclude(rd => rd.User)
+            .Include(r => r.Book)
+            .Where(r => r.BookId == bookId && r.Status == ReservationStatus.Pending)
+            .OrderBy(r => r.ReservationDate)
+            .FirstOrDefaultAsync();
+        }
+
+        public async Task UpdateAsync(Reservation reservation)
+        {
+             _context.Reservations.Update(reservation);
+            await _context.SaveChangesAsync();
         }
     }
 }
