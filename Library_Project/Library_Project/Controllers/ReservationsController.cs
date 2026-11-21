@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
-[Authorize(Roles = "Admin, Employee, Reader")]
+[Authorize(Roles = "Employee, Reader")]
 public class ReservationsController : Controller
 {
     private readonly IBookRepository _bookRepository;
@@ -55,6 +55,33 @@ public class ReservationsController : Controller
         }
         return View(reservations.ToList());
     }
+
+    private async Task<bool> CanAccessReservationAsync(Reservation reservation)
+    {
+        if (reservation == null)
+        {
+            return false;
+        }
+
+        if (User.IsInRole("Employee"))
+        {
+            return true;
+        }
+
+        if (User.IsInRole("Reader"))
+        {
+            var currentUser = await _userHelper.GetUserByEmailAsync(User.Identity?.Name);
+            if (currentUser == null)
+            {
+                return false;
+            }
+
+            var reader = await _readerRepository.GetReaderByUserIdAsync(currentUser.Id);
+            return reader != null && reservation.ReaderId == reader.Id;
+        }
+
+        return false;
+    }
     // GET: RESERVATIONS/Details/5
     public async Task<IActionResult> Details(int? id)
     {
@@ -67,6 +94,11 @@ public class ReservationsController : Controller
         if (reservation == null)
         {
             return NotFound();
+        }
+
+        if(!await CanAccessReservationAsync(reservation))
+        {
+            return Forbid();
         }
 
         return View(reservation);
@@ -202,32 +234,44 @@ public class ReservationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? id, [Bind("Id,Reader,ReaderId,Book,BookId,isReturned,ReservationDate")] Reservation reservation)
     {
-        if (id != reservation.Id)
+        if (id == null || id != reservation.Id)
+        {
+            return NotFound();
+        }
+
+        var existingReservation = await _reservationRepository.getByIdAsync(id.Value);
+        if (existingReservation == null)
         {
             return NotFound();
         }
 
         if (ModelState.IsValid)
         {
+            existingReservation.ReaderId = reservation.ReaderId;
+            existingReservation.BookId = reservation.BookId;
+            existingReservation.isReturned = reservation.isReturned;
+            existingReservation.ReservationDate = reservation.ReservationDate;
+
             try
             {
-                await _reservationRepository.UpdateAsync(reservation);
+                await _reservationRepository.UpdateAsync(existingReservation);
+                TempData["SuccessMessage"] = "Reservation updated successfully.";
+                return RedirectToAction(nameof(Index));
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!await _reservationRepository.ExistsAsync(reservation.Id))
+                if (!await _reservationRepository.ExistsAsync(existingReservation.Id))
                 {
                     return NotFound();
                 }
-               
+
                 throw;
             }
-            return RedirectToAction(nameof(Index));
         }
 
         ViewBag.BookId = _bookRepository.GetComboBoxBooks();
         ViewBag.ReaderId = _readerRepository.GetComboBoxReaders();
-        return View(reservation);
+        return View(existingReservation);
     }
 
     // GET: RESERVATIONS/Delete/5
@@ -294,7 +338,7 @@ public class ReservationsController : Controller
 
         if (!cancelled)
         {
-            TempData["ErrorMenssage"] = "Unable to cancel this reservation";
+            TempData["ErrorMessage"] = "Unable to cancel this reservation";
             return RedirectToAction(nameof(Index));
         }
 
