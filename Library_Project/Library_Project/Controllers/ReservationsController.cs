@@ -232,7 +232,7 @@ public class ReservationsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Reader,ReaderId,Book,BookId,isReturned,ReservationDate")] Reservation reservation)
+    public async Task<IActionResult> Edit(int? id, [Bind("Id,Reader,ReaderId,Book,BookId,ReservationDate")] Reservation reservation)
     {
         if (id == null || id != reservation.Id)
         {
@@ -249,7 +249,6 @@ public class ReservationsController : Controller
         {
             existingReservation.ReaderId = reservation.ReaderId;
             existingReservation.BookId = reservation.BookId;
-            existingReservation.isReturned = reservation.isReturned;
             existingReservation.ReservationDate = reservation.ReservationDate;
 
             try

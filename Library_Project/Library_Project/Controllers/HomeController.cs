@@ -98,8 +98,24 @@ namespace Library_Project.Controllers
         {
             var alerts = new List<string>();
 
-            var recentReaderCount = await _context.Readers
-                .CountAsync();
+            var pendingReaders = await _context.Readers
+                .Include(r => r.User)
+                .Where(r => r.Status == ReaderStatus.Registered)
+                .OrderBy(r => r.Id)
+                .ToListAsync();
+
+            foreach (var reader in pendingReaders)
+            {
+                var readerName = !string.IsNullOrWhiteSpace(reader.Name)
+                    ? reader.Name
+                    : $"{reader.User?.FirstName} {reader.User?.LastName}".Trim();
+
+                var emailInfo = !string.IsNullOrWhiteSpace(reader.User?.Email)
+                    ? $" ({reader.User.Email})"
+                    : string.Empty;
+
+                alerts.Add($"New Reader Pending Approval: <strong>{readerName}</strong>{emailInfo} — waiting for admin approval.");
+            }
 
             var pendingReservations = await _context.Reservations
                 .Include(r => r.Book)
@@ -123,20 +139,24 @@ namespace Library_Project.Controllers
                 alerts.Add($"Overdue Loan: {loan.Book?.Title} borrowed by {loan.Reader?.Name} was due on {loan.DueDate.ToShortDateString()}");
             }
 
+            ViewBag.PendingReadersCount = pendingReaders.Count;
             ViewBag.SystemAlerts = alerts;
 
-            var reservations = await _context.Reservations
+            int nextEventId = 1;
+
+            var reservationItems = await _context.Reservations
                 .Include(r => r.Book)
                 .Include(r => r.Reader)
-                .Select(r => new ScheduleAppointmentViewModel
-                {
-                    Id = r.Id,
-                    Subject = "Reserva: " + (r.Book != null ? r.Book.Title : "Livro") + " - " + (r.Reader != null ? r.Reader.Name : "Leitor"),
-                    StartTime = r.ReservationDate,
-                    EndTime = r.ReservationDate.AddHours(2),
-                    IsAllDay = false
-                })
                 .ToListAsync();
+
+            var reservations = reservationItems.Select(r => new ScheduleAppointmentViewModel
+            {
+                Id = nextEventId++,
+                Subject = "Reserva: " + (r.Book != null ? r.Book.Title : "Livro") + " - " + (r.Reader != null ? r.Reader.Name : "Leitor"),
+                StartTime = r.ReservationDate,
+                EndTime = r.ReservationDate.AddHours(2),
+                IsAllDay = false
+            }).ToList();
 
             var loans = await _loanRepository.GetAllWithBookAndReader().ToListAsync();
             var loanViewModels = new List<ScheduleAppointmentViewModel>();
@@ -145,7 +165,7 @@ namespace Library_Project.Controllers
             {
                 loanViewModels.Add(new ScheduleAppointmentViewModel
                 {
-                    Id = l.Id + 10000,
+                    Id = nextEventId++,
                     Subject = $"Loan: {(l.Book != null ? l.Book.Title : "Book")} - {(l.Reader != null ? l.Reader.Name : "Reader")}",
                     StartTime = l.LoanDate,
                     EndTime = l.LoanDate.AddHours(1),
@@ -156,7 +176,7 @@ namespace Library_Project.Controllers
                 {
                     loanViewModels.Add(new ScheduleAppointmentViewModel
                     {
-                        Id = l.Id + 20000,
+                        Id = nextEventId++,
                         Subject = l.Returned ? $"Return: {l.Book?.Title} - {l.Reader?.Name}" : $"⚠️ Due Date: {l.Book?.Title} - {l.Reader?.Name}",
                         StartTime = l.DueDate,
                         EndTime = l.DueDate.AddHours(1),

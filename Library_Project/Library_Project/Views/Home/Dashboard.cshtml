@@ -16,6 +16,19 @@
             <h5 class="mb-0">Recent Alerts and Notifications</h5>
         </div>
         <div class="card-body">
+            @if (ViewBag.PendingReadersCount != null && (int)ViewBag.PendingReadersCount > 0)
+            {
+                <div class="alert alert-warning d-flex justify-content-between align-items-center shadow-sm mb-3" role="alert">
+                    <div>
+                        <i class="bi bi-person-exclamation me-2"></i>
+                        <strong>@ViewBag.PendingReadersCount</strong> reader(s) waiting for registration approval.
+                    </div>
+                    <a asp-controller="Readers" asp-action="PendingApproval" class="btn btn-sm btn-warning fw-semibold">
+                        Review Readers
+                    </a>
+                </div>
+            }
+
             @if (ViewBag.SystemAlerts != null && ((List<string>)ViewBag.SystemAlerts).Any())
             {
                 <div class="list-group list-group-flush">
@@ -27,12 +40,13 @@
                     }
                 </div>
             }
-            else
+            else if (ViewBag.PendingReadersCount == null || (int)ViewBag.PendingReadersCount == 0)
             {
                 <p class="text-muted mb-0">There are no new alerts or pending notifications at this time.</p>
             }
         </div>
     </div>
+
     <div class="card shadow-sm p-3">
         <div id="Schedule" style="min-height: 650px;"></div>
     </div>
@@ -49,8 +63,8 @@
                 Subject = m.Subject,
                 StartTime = m.StartTime.ToString("yyyy-MM-ddTHH:mm:ss"),
                 EndTime = m.EndTime.ToString("yyyy-MM-ddTHH:mm:ss"),
-                IsAllDay = false, 
-                CategoryColor = m.Subject.Contains("Empréstimo") ? "#0d6efd" : "#198754" 
+                IsAllDay = false,
+                CategoryColor = m.Subject.Contains("Empréstimo") ? "#0d6efd" : "#198754"
             })));
 
             var scheduleObj = new ej.schedule.Schedule({
