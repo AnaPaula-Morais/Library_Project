@@ -54,13 +54,6 @@ namespace Library_Project.Helpers
                     Message = ex.Message
                 };
             }
-
-            return new Response
-            {
-                IsSuccess = true,
-                Message = "Mail sent successfully"
-            };
-
         }
     }
 }

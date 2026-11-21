@@ -40,12 +40,14 @@ namespace Library_Project.Controllers
             }
 
             var books = await booksQuery.ToListAsync();
+            List<AvailableReservationAlertViewModel> readerAlerts = new List<AvailableReservationAlertViewModel>();
 
-            if (User.Identity.IsAuthenticated && User.IsInRole("Reader"))
+            if (User.Identity.IsAuthenticated == true && User.IsInRole("Reader"))
             {
                 ViewBag.Layout = "_Layout";
+                readerAlerts = await GetReaderAvailableAlertsAsync(User.Identity.Name);
             }
-            else if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("Employee")))
+            else if (User.Identity.IsAuthenticated == true && (User.IsInRole("Admin") || User.IsInRole("Employee")))
             {
                 ViewBag.Layout = "_Layout";
             }
@@ -54,7 +56,41 @@ namespace Library_Project.Controllers
                 ViewBag.Layout = "_PublicLayout";
             }
 
+            ViewBag.ReaderAvailableAlerts = readerAlerts;
+
             return View(books);
+        }
+
+        private async Task<List<AvailableReservationAlertViewModel>> GetReaderAvailableAlertsAsync(string? userEmail)
+        {
+            var alerts = new List<AvailableReservationAlertViewModel>();
+
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return alerts;
+            }
+
+            var now = DateTime.Now;
+
+            alerts = await _context.Reservations
+                .Include(r => r.Book)
+                .Include(r => r.Reader)
+                    .ThenInclude(rd => rd.User)
+                .Where(r => r.Reader != null
+                         && r.Reader.User != null
+                         && r.Reader.User.Email == userEmail
+                         && r.Status == ReservationStatus.Available
+                         && (!r.PickupDeadline.HasValue || r.PickupDeadline.Value >= now))
+                .OrderBy(r => r.PickupDeadline)
+                .Select(r => new AvailableReservationAlertViewModel
+                {
+                    Reservation = r.Id,
+                    BookTitle = r.Book != null ? r.Book.Title : "Book",
+                    PickupDeadline = r.PickupDeadline
+                })
+                .ToListAsync();
+
+            return alerts;
         }
 
         [Authorize(Roles = "Admin, Employee")]
@@ -169,5 +205,7 @@ namespace Library_Project.Controllers
 
             return View(book);
         }
+
+
     }
 }

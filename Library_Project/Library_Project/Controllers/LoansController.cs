@@ -168,19 +168,40 @@ public class LoansController : Controller
     public async Task<IActionResult> Return(int id)
     {
         var loan = await _loanRepository.GetByIdAsync(id);
-        
+
+        if (loan == null)
+        {
+            return NotFound();
+        }
+
+        if (loan.Returned)
+        {
+            TempData["ErrorMessage"] = "This loan has already been returned.";
+            return RedirectToAction(nameof(Index));
+        }
+
         bool success = await _loanRepository.RegisterReturnAsync(id);
+
         if (!success)
         {
-            TempData["ErrorMessage"] = "Failed to register return. The loan may not exist or has already been returned.";
+            TempData["ErrorMessage"] = "Failed to register the return.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        bool notificationSent =
+            await _reservationRepository.NotifyNextPendingReservationAsync(loan.BookId);
+
+        TempData["SuccessMessage"] = "Return registered successfully.";
+
+        if (notificationSent)
+        {
+            TempData["SuccessMessage"] +=
+                " The next reader in the reservation queue has been notified.";
         }
         else
         {
-            TempData["SuccessMessage"] = "Return registered successfully.";
-            if(loan != null)
-            {
-                await CheckAndNotifyReservationAsync(loan.BookId);
-            }
+            TempData["InfoMessage"] =
+                "The return was registered, but no reservation notification was sent. Check the reservation queue and email configuration.";
         }
 
         return RedirectToAction(nameof(Index));
@@ -260,6 +281,15 @@ public class LoansController : Controller
             if (!success)
             {
                 return NotFound();
+            }
+
+            if (loan.Returned)
+            {
+                bool notificationSent = await _reservationRepository.NotifyNextPendingReservationAsync(loan.BookId);
+                if (notificationSent)
+                {
+                    TempData["SuccessMessage"] = "Loan updated and next pending reservation notified.";
+                }
             }
 
             return RedirectToAction(nameof(Index));
@@ -343,25 +373,25 @@ public class LoansController : Controller
         return View();
     }
 
-    public async Task CheckAndNotifyReservationAsync(int bookId)
-    {
-        var reservation = await _reservationRepository.GetNextPendingReservationWithDetailsAsync(bookId);
-        if (reservation != null && reservation.Reader?.User != null)
-        {
-            string readerEmail = reservation.Reader.User.Email;
-            string bookTitle = reservation.Book?.Title ?? "Livro";
+    //public async Task CheckAndNotifyReservationAsync(int bookId)
+    //{
+    //    var reservation = await _reservationRepository.GetNextPendingReservationWithDetailsAsync(bookId);
+    //    if (reservation != null && reservation.Reader?.User != null)
+    //    {
+    //        string readerEmail = reservation.Reader.User.Email;
+    //        string bookTitle = reservation.Book?.Title ?? "Livro";
 
-            reservation.PickupDeadline = DateTime.Now.AddDays(3);
-            reservation.Status = ReservationStatus.Available;
+    //        reservation.PickupDeadline = DateTime.Now.AddDays(3);
+    //        reservation.Status = ReservationStatus.Available;
 
-            string subject = "Livro Reservado Disponível!";
-            string body = $"<h1>Olá, {reservation.Reader.Name}</h1>" +
-                          $"<p>O livro <strong>{bookTitle}</strong> que tinha reservado acabou de ficar disponível na biblioteca!</p>" +
-                          $"<p>Pode agora proceder ao levantamento do exemplar.</p>";
+    //        string subject = "Livro Reservado Disponível!";
+    //        string body = $"<h1>Olá, {reservation.Reader.Name}</h1>" +
+    //                      $"<p>O livro <strong>{bookTitle}</strong> que tinha reservado acabou de ficar disponível na biblioteca!</p>" +
+    //                      $"<p>Pode agora proceder ao levantamento do exemplar.</p>";
 
-            _mailHelper.SendMail(readerEmail, subject, body);
+    //        _mailHelper.SendMail(readerEmail, subject, body);
 
-            await _reservationRepository.UpdateAsync(reservation); 
-        }
-    }
+    //        await _reservationRepository.UpdateAsync(reservation); 
+    //    }
+    //}
 }
