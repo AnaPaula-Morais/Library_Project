@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
 using Library_Project.Data.Enums;
 
-[Authorize(Roles = "Admin, Reader")]
+[Authorize(Roles = "Admin,Employee, Reader")]
 public class ReadersController : Controller
 {
     private readonly IReaderRepository _readerRepository;

@@ -38,6 +38,7 @@ namespace Library_Project.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CreateEmployee(RegisterNewUserViewModel model)
         {
@@ -56,21 +57,24 @@ namespace Library_Project.Controllers
                     };
 
                     var result = await _userHelper.AddUserAsync(user, model.Password);
-                    if (result != IdentityResult.Success)
+                    if (!result.Succeeded)
                     {
-                        ModelState.AddModelError(string.Empty, "It was not possible to create the employee.");
+                        foreach (var error in result.Errors)
+                        {
+                            ModelState.AddModelError(string.Empty, error.Description);
+                        }
                         return View(model);
                     }
 
                     var createdUser = await _userManager.FindByEmailAsync(model.Username);
-                    if(createdUser != null)
+                    if (createdUser != null)
                     {
                         createdUser.EmailConfirmed = true;
                         await _userManager.UpdateAsync(createdUser);
                     }
 
                     await _userHelper.AddUserToRoleAsync(user, "Employee");
-                    TempData["SucessMessage"] = "Employee successfully created!";
+                    TempData["SuccessMessage"] = "Employee successfully created!";
                     return RedirectToAction(nameof(Index));
                 }
 
@@ -114,23 +118,37 @@ namespace Library_Project.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(string id, User model)
         {
-            if (id != model.Id) return NotFound();
+            if (string.IsNullOrEmpty(id) || id != model.Id)
+            {
+                return NotFound();
+            }
+
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
 
             if (ModelState.IsValid)
             {
-                var user = await _context.Users.FindAsync(id);
-                if (user == null) return NotFound();
-
                 user.FirstName = model.FirstName;
                 user.LastName = model.LastName;
                 user.Email = model.Email;
                 user.UserName = model.Email;
 
-                _context.Update(user);
-                await _context.SaveChangesAsync();
+                var result = await _userManager.UpdateAsync(user);
+                if (result.Succeeded)
+                {
+                    TempData["SuccessMessage"] = "Employee updated successfully!";
+                    return RedirectToAction(nameof(Index));
+                }
 
-                return RedirectToAction(nameof(Index));
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
             }
+
             return View(model);
         }
 

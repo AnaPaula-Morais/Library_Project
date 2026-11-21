@@ -46,6 +46,7 @@ builder.Services.AddScoped<IReaderRepository, ReaderRepository>();
 builder.Services.AddScoped<ILoanRepository, LoanRepository>();
 builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
 builder.Services.AddScoped<DataContext, DataContext>();
+builder.Services.AddHostedService<Library_Project.Services.ReservationExpirationService>();
 
 //configure cookie settings for authentication
 builder.Services.ConfigureApplicationCookie(options =>
