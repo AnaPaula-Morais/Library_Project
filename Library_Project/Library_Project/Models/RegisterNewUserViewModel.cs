@@ -21,6 +21,9 @@ namespace Library_Project.Models
         [DataType(DataType.EmailAddress)]
         public string Username { get; set; }
 
+        [DataType(DataType.PhoneNumber)]
+        [RegularExpression(@"^\+?[0-9]{9,15}$", ErrorMessage = "Invalid phone number.")]
+        public string Contact { get; set; }
         [Required]
         [MinLength(6, ErrorMessage = "Password must be at least 6 characters long.")]
         public string Password { get; set; }

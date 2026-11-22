@@ -26,6 +26,10 @@ namespace Library_Project.Data.Entities
         [MaxLength(100, ErrorMessage = "The field {0} only can contain {1} characters.")]
         public string EmailAddress { get; set; }
 
+        [Display(Name = "Reader Code")]
+        [MaxLength(30)]
+        public string ReaderCode { get; set; }
+
         public TypeReader Type { get; set; }
 
         public ReaderStatus Status { get; set; } = ReaderStatus.Registered;

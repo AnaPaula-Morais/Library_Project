@@ -97,6 +97,12 @@
                         <i class="bi bi-house-door me-2"></i> Home
                     </a>
                 </li>
+                
+                 <li class="nav-item">
+                    <a class="nav-link fw-semibold" asp-area="" asp-controller="Account" asp-action="ChangeUser">
+                        <i class="bi bi-person-circle me-2"></i>  Profile
+                    </a>
+                </li>
                 <li class="nav-item">
                     <a class="nav-link fw-semibold" asp-area="" asp-controller="Books" asp-action="Index">
                         <i class="bi bi-journal-bookmark me-2"></i> Books
@@ -107,16 +113,23 @@
                         <i class="bi bi-tags me-2"></i> Categories
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link fw-semibold" asp-area="" asp-controller="Readers" asp-action="Index">
-                        <i class="bi bi-people me-2"></i> Readers
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link fw-semibold" asp-area="" asp-controller="Loans" asp-action="Index">
-                        <i class="bi bi-arrow-left-right me-2"></i> Loans
-                    </a>
-                </li>
+                @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("Employee")))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" asp-area="" asp-controller="Readers" asp-action="Index">
+                            <i class="bi bi-people me-2"></i> Readers
+                        </a>
+                    </li>
+                } 
+                @if(User.Identity.IsAuthenticated && User.IsInRole("Employee"))
+                {
+                     <li class="nav-item">
+                        <a class="nav-link fw-semibold" asp-area="" asp-controller="Loans" asp-action="Index">
+                            <i class="bi bi-arrow-left-right me-2"></i> Loans
+                        </a>
+                    </li>
+                }
+               
                
                 @if (User.Identity.IsAuthenticated && (User.IsInRole("Employee") || User.IsInRole("Reader"))) 
                 {

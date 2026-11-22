@@ -64,6 +64,17 @@
                         </div>
 
                         <div class="mb-3">
+                            <label asp-for="Contact" class="form-label fw-semibold text-dark">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0">
+                                    <i class="bi bi-telephone-fill"></i>
+                                </span>
+                                <input asp-for="Contact" class="form-control bg-light border-start-0 ps-0" placeholder="Phone number"" />
+                            </div>
+                            <span asp-validation-for="Username" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
                             <label asp-for="TypeReader" class="form-label fw-semibold text-dark">Reader Type</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light text-muted border-end-0">

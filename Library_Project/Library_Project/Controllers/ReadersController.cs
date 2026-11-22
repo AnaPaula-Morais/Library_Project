@@ -6,17 +6,23 @@ using Library_Project.Data;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
 using Library_Project.Data.Enums;
+using Library_Project.Helpers;
 
-[Authorize(Roles = "Admin,Employee, Reader")]
+[Authorize(Roles = "Admin,Employee")]
 public class ReadersController : Controller
 {
     private readonly IReaderRepository _readerRepository;
     private readonly DataContext _context;
+    private readonly IUserHelper _userHelper;
+    private readonly IMailHelper _mailHelper;
 
-    public ReadersController(IReaderRepository readerRepository, DataContext context)
+    public ReadersController(IReaderRepository readerRepository, DataContext context, IUserHelper userHelper,
+        IMailHelper mailHelper)
     {
         _readerRepository = readerRepository;
         _context = context;
+        _userHelper = userHelper;
+        _mailHelper = mailHelper;
     }
 
     // GET: READERS
@@ -49,11 +55,46 @@ public class ReadersController : Controller
             return NotFound();
         }
 
+        if (string.IsNullOrWhiteSpace(reader.ReaderCode))
+        {
+            reader.ReaderCode = $"RDR-{reader.Id:D4}";
+        }
+
         reader.Status = ReaderStatus.Approved;
         await _readerRepository.UpdateAsync(reader);
         await _readerRepository.SaveAllAsync();
 
-        TempData["Success"] = $"Reader {reader.Name} approved successfully!";
+        var user = !string.IsNullOrWhiteSpace(reader.UserId)
+            ? await _userHelper.GetUserByIdAsync(reader.UserId)
+            : await _userHelper.GetUserByEmailAsync(reader.EmailAddress);
+
+        if (user != null && !string.IsNullOrWhiteSpace(user.Email))
+        {
+            string myToken = await _userHelper.GenerateEmailConfirmationTokenAsync(user);
+            string tokenLink = Url.Action("ConfirmEmail", "Account", new
+            {
+                userid = user.Id,
+                token = myToken
+            }, protocol: HttpContext.Request.Scheme);
+
+            string body = $@"
+                    <h1>Registration Approved</h1>
+                    <p>Hello <strong>{reader.Name}</strong>,</p>
+                    <p>Your reader registration has been approved by the administrator.</p>
+                    <p><strong>Your Reader Code:</strong> <code>{reader.ReaderCode}</code></p>
+                    <p>To confirm your email address and activate your account, please click the link below:</p>
+                    <p><a href=""{tokenLink}"">Confirm Email</a></p>";
+
+            Response mailResponse = _mailHelper.SendMail(user.Email, "Reader Approval & Email Confirmation", body);
+
+            if (!mailResponse.IsSuccess)
+            {
+                TempData["Error"] = $"Reader {reader.Name} ({reader.ReaderCode}) was approved, but the email could not be sent: {mailResponse.Message}";
+                return RedirectToAction(nameof(PendingApproval));
+
+            }
+        }
+        TempData["Success"] = $"Reader {reader.Name} approved with code {reader.ReaderCode} and confirmation email sent!";
 
         return RedirectToAction(nameof(PendingApproval));
     }

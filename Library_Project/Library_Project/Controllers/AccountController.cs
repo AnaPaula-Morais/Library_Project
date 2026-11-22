@@ -123,31 +123,14 @@ namespace Library_Project.Controllers
                         Name = $"{model.FirstName} {model.LastName}",
                         EmailAddress = model.Username,
                         Type = (Library_Project.Data.Entities.TypeReader)model.TypeReader,
-                        Contact = "000-000-0000"
+                        Contact = "0000000000",
+                        Status = Library_Project.Data.Enums.ReaderStatus.Registered
                     };
 
                     await _readerRepository.CreateAsync(reader);
 
-                    string myToken = await _userHelper.GenerateEmailConfirmationTokenAsync(user);
-                    string tokenLink = Url.Action("ConfirmEmail", "Account", new
-                    {
-                        userid = user.Id,
-                        token = myToken
-                    }, protocol: HttpContext.Request.Scheme);
-
-                    Response response = _mailHelper.SendMail(model.Username, "Email confirmation", $"<h1>Email Confirmation</h1>" +
-                        $"To allow the user, " +
-                        $"plase click on this link:</br></br><a href = \"{tokenLink}\">Confirm Email</a>");
-
-
-                    if (response.IsSuccess)
-                    {
-                        ViewBag.Message = "The instructions to allow your user has been sent to email.";
-                        return View(model);
-                    }
-                    
-                    ModelState.AddModelError(string.Empty, "The email could not be sent. Please try again.");
-
+                    ViewBag.Message = "Your account has been created and is waiting for administrator approval. Once approved, you will receive an email with your reader code and confirmation link.";
+                    return View(model);
                 }
                 else
                 {
