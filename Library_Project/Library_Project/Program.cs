@@ -1,6 +1,7 @@
 using Library_Project.Data;
 using Library_Project.Data.Entities;
 using Library_Project.Helpers;
+using Library_Project.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Syncfusion.Licensing;
@@ -46,7 +47,7 @@ builder.Services.AddScoped<IReaderRepository, ReaderRepository>();
 builder.Services.AddScoped<ILoanRepository, LoanRepository>();
 builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
 builder.Services.AddScoped<DataContext, DataContext>();
-builder.Services.AddHostedService<Library_Project.Services.ReservationExpirationService>();
+builder.Services.AddHostedService<ReservationExpirationService>();
 
 //configure cookie settings for authentication
 builder.Services.ConfigureApplicationCookie(options =>

@@ -9,7 +9,7 @@ namespace Library_Project.Services
     {
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<ReservationExpirationService> _logger;
-        private readonly TimeSpan _checkInterval = TimeSpan.FromHours(1);
+        private readonly TimeSpan _checkInterval = TimeSpan.FromSeconds(15);
 
         public ReservationExpirationService(
             IServiceScopeFactory scopeFactory,

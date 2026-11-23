@@ -406,6 +406,30 @@ public class ReservationsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost]
+    [Authorize(Roles = "Admin, Employee")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForceExpire(int id)
+    {
+        var reservation = await _reservationRepository.GetByIdWithDetailsAsync(id);
+        if (reservation == null)
+        {
+            return NotFound();
+        }
+
+        if (reservation.Status == ReservationStatus.Pending)
+        {
+            reservation.Status = ReservationStatus.Available;
+        }
+
+        reservation.PickupDeadline = DateTime.Now.AddMinutes(-1);
+        await _reservationRepository.UpdateAsync(reservation);
+
+        await _reservationRepository.ExpireOverdueReservationsAsync();
+
+        TempData["SuccessMessage"] = "Reservation expired and next reader in queue notified.";
+        return RedirectToAction(nameof(Index));
+    }
     private async Task<bool> ReservationExists(int id)
     {
         return await _reservationRepository.ExistsAsync(id);
