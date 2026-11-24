@@ -12,13 +12,15 @@ public class BooksController : Controller
     private readonly IBookRepository _bookRepository;
     private readonly ICategoryRepository _categoryRepository;
     private readonly IUserHelper _userHelper;
+    private readonly IImageHelper _imageHelper;
 
     public BooksController(IBookRepository bookRepository, ICategoryRepository categoryRepository,
-        IUserHelper userHelper)
+        IUserHelper userHelper, IImageHelper imageHelper)
     {
         _bookRepository = bookRepository;
         _categoryRepository = categoryRepository;
         _userHelper = userHelper;
+        _imageHelper = imageHelper;
     }
 
     [AllowAnonymous]
@@ -76,11 +78,16 @@ public class BooksController : Controller
     [Authorize(Roles = "Admin, Employee")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Title,Author,Publisher,YearOfPublication,CategoryId,Stock")] Book book)
+    public async Task<IActionResult> Create([Bind("Id,Title,Author,Publisher,YearOfPublication,CategoryId,Stock,ImageUrl,ImageFile")] Book book)
     {
         ModelState.Remove("Category");
         if (ModelState.IsValid)
         {
+            if (book.ImageFile != null)
+            {
+                book.ImageUrl = await _imageHelper.UploadImageAsync(book.ImageFile, "books");
+            }
+
             book.User = await _userHelper.GetUserByEmailAsync(this.User.Identity.Name);
             await _bookRepository.CreateAsync(book);
             return RedirectToAction(nameof(Index));
@@ -122,7 +129,7 @@ public class BooksController : Controller
     [Authorize(Roles = "Admin, Employee")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Title,Author,Publisher,YearOfPublication,CategoryId,Stock")] Book book)
+    public async Task<IActionResult> Edit(int? id, [Bind("Id,Title,Author,Publisher,YearOfPublication,CategoryId,Stock,ImageUrl,ImageFile")] Book book)
     {
         if (id != book.Id)
         {
@@ -134,6 +141,18 @@ public class BooksController : Controller
         {
             try
             {
+                if (book.ImageFile != null)
+                {
+                    book.ImageUrl = await _imageHelper.UploadImageAsync(book.ImageFile, "books");
+                }
+                else
+                {
+                    var existingBook = await _bookRepository.GetByIdAsync(book.Id);
+                    if (existingBook != null)
+                    {
+                        book.ImageUrl = existingBook.ImageUrl;
+                    }
+                }
                 book.User = await _userHelper.GetUserByEmailAsync(this.User.Identity.Name);
                 await _bookRepository.UpdateAsync(book);
             }

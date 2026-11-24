@@ -15,9 +15,10 @@
                     </h4>
                 </div>
                 <div class="card-body p-4">
-                    <form asp-action="Edit" method="post">
-                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                         <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="ImageUrl" />
 
                         <div class="mb-3">
                             <label asp-for="Title" class="form-label fw-semibold">Title</label>
@@ -58,6 +59,43 @@
                                 <input asp-for="Stock" type="number" class="form-control" placeholder="Quantity in stock" />
                                 <span asp-validation-for="Stock" class="text-danger small"></span>
                             </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                        {
+                            var cleanUrl = Model.ImageUrl.Trim().TrimStart('~');
+                            string imgSrc;
+
+                            if (cleanUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                            {
+                                imgSrc = cleanUrl;
+                            }
+                            else if (cleanUrl.StartsWith("/"))
+                            {
+                                imgSrc = cleanUrl;
+                            }
+                            else if (cleanUrl.StartsWith("images/", StringComparison.OrdinalIgnoreCase))
+                            {
+                                imgSrc = $"/{cleanUrl}";
+                            }
+                            else
+                            {
+                                imgSrc = $"/images/books/{cleanUrl}";
+                            }
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold d-block">Current Cover</label>
+                                <img src="@imgSrc"
+                                     alt="@Model.Title"
+                                     style="max-height: 160px; width: auto; object-fit: contain;"
+                                     class="rounded border p-1 bg-light" />
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="ImageFile" class="form-label fw-semibold">Cover Image</label>
+                            <input asp-for="ImageFile" type="file" accept="image/*" class="form-control" />
+                            <span asp-validation-for="ImageFile" class="text-danger small"></span>
                         </div>
 
                         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">

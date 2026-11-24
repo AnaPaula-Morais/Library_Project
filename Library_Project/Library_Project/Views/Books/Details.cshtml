@@ -17,6 +17,43 @@
                 </div>
 
                 <div class="card-body p-4">
+                    <div class="mb-4 text-center bg-light rounded-3 p-3 border">
+                        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                        {
+                            var cleanUrl = Model.ImageUrl.Trim().TrimStart('~');
+                            string imgSrc;
+
+                            if (cleanUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                            {
+                                imgSrc = cleanUrl;
+                            }
+                            else if (cleanUrl.StartsWith("/"))
+                            {
+                                imgSrc = cleanUrl;
+                            }
+                            else if (cleanUrl.StartsWith("images/", StringComparison.OrdinalIgnoreCase))
+                            {
+                                imgSrc = $"/{cleanUrl}";
+                            }
+                            else
+                            {
+                                imgSrc = $"/images/books/{cleanUrl}";
+                            }
+
+                            <img src="@imgSrc"
+                                 alt="@Model.Title"
+                                 class="img-fluid rounded-3"
+                                 style="max-height: 380px; width: auto; object-fit: contain;" />
+                        }
+                        else
+                        {
+                            <div class="text-center py-4">
+                                <i class="bi bi-book display-1 text-secondary opacity-50"></i>
+                                <p class="text-muted small mt-2 mb-0">No cover image</p>
+                            </div>
+                        }
+                    </div>
+
                     <div class="mb-4">
                         <small class="text-uppercase text-muted fw-bold tracking-wide">Title</small>
                         <h2 class="fw-bold text-dark mb-0">@Model.Title</h2>
@@ -80,18 +117,17 @@
                         </div>
                     </div>
 
-                    @if(User.IsInRole("Admin") || User.IsInRole("Employee"))
-                    {
-                        <div class="d-flex justify-content-end align-items-center pt-3 border-top mt-4 gap-2">
+                    <div class="d-flex justify-content-end align-items-center pt-3 border-top mt-4 gap-2">
+                        @if (User.IsInRole("Admin") || User.IsInRole("Employee"))
+                        {
                             <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning fw-bold">
                                 <i class="bi bi-pencil me-1"></i> Edit Book
                             </a>
-                            
-                        </div>
-                    }
-                    <div class="d-flex justify-content-end align-items-center pt-3 border-top mt-4 gap-2">
-                        
-                        <a asp-action="Index" class="btn btn-success"> <i class="bi bi-arrow-left"></i> Back to List</a>
+                        }
+
+                        <a asp-action="Index" class="btn btn-success">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
                     </div>
                 </div>
             </div>

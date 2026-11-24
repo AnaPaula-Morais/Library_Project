@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Library_Project.Data.Entities
@@ -30,6 +31,13 @@ namespace Library_Project.Data.Entities
         public double Stock { get; set; }
 
         public User User { get; set; }
-       
+
+        [Display(Name = "Image")]
+        public string? ImageUrl { get; set; }
+
+        [NotMapped]
+        [Display(Name = "Book Cover")]
+        public IFormFile? ImageFile { get; set; }
+
     }
 }
