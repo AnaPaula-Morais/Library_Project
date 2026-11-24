@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 //Configuração do banco de dados
 builder.Services.AddDbContext<DataContext>(cfg =>
 {
-    cfg.UseSqlServer(builder.Configuration.GetConnectionString("defaultConnection"));
+    cfg.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
 // Add services to the container.

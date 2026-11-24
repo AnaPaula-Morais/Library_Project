@@ -1,12 +1,13 @@
 
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Library_Project.Data.Entities;
 using Library_Project.Data;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.AspNetCore.Authorization;
+using Library_Project.Data.Entities;
 using Library_Project.Data.Enums;
 using Library_Project.Helpers;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 [Authorize(Roles = "Admin,Employee")]
 public class ReadersController : Controller
@@ -131,8 +132,83 @@ public class ReadersController : Controller
     {
         if (ModelState.IsValid)
         {
-            reader.Status = ReaderStatus.Registered;
+            var existingUser = await _userHelper.GetUserByEmailAsync(reader.EmailAddress);
+            if(existingUser != null)
+            {
+                ModelState.AddModelError(string.Empty, "A user with this email already exists.");
+                PopulateTypeReaderViewBag();
+                return View(reader);
+            }
+
+            var nameParts = (reader.Name ?? string.Empty).Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            var firstName = nameParts.Length > 0 ? nameParts[0] : reader.Name;
+            var lastName = nameParts.Length > 1 ? nameParts[1] : string.Empty;
+
+            var user = new User
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                Email = reader.EmailAddress,
+                UserName = reader.EmailAddress
+            };
+
+
+            string tempPassword = $"Temp#{Guid.NewGuid():N}1aA!";
+            var createUserResult = await _userHelper.AddUserAsync(user, tempPassword);
+            if (createUserResult != IdentityResult.Success)
+            {
+                foreach (var error in createUserResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                PopulateTypeReaderViewBag();
+                return View(reader);
+            }
+
+            await _userHelper.CheckRoleAsync("Reader");
+            await _userHelper.AddUserToRoleAsync(user, "Reader");
+
+
+            var confirmToken = await _userHelper.GenerateEmailConfirmationTokenAsync(user);
+            await _userHelper.ConfirmEmailAsync(user, confirmToken);
+
+            reader.UserId = user.Id;
+            reader.Status = ReaderStatus.Approved;
+
             await _readerRepository.CreateAsync(reader);
+            await _readerRepository.SaveAllAsync();
+
+            if (string.IsNullOrWhiteSpace(reader.ReaderCode))
+            {
+                reader.ReaderCode = $"RDR-{reader.Id:D4}";
+                await _readerRepository.UpdateAsync(reader);
+                await _readerRepository.SaveAllAsync();
+            }
+
+            string resetToken = await _userHelper.GeneratePasswordResetTokenAsync(user);
+            string resetLink = Url.Action("ResetPassword", "Account", new
+            {
+                token = resetToken,
+                userName = user.Email
+            }, protocol: HttpContext.Request.Scheme);
+
+            string body = $@"
+            <h1>Reader Account Created</h1>
+            <p>Hello <strong>{reader.Name}</strong>,</p>
+            <p>Your reader account has been created and approved by the administrator.</p>
+            <p><strong>Your Reader Code:</strong> <code>{reader.ReaderCode}</code></p>
+            <p>To set your password and start using your account, please click the link below:</p>
+            <p><a href=""{resetLink}"">Set Password</a></p>";
+
+            Response mailResponse = _mailHelper.SendMail(user.Email, "Reader Account Created - Set Your Password", body);
+
+            if (!mailResponse.IsSuccess)
+            {
+                TempData["Error"] = $"Reader {reader.Name} ({reader.ReaderCode}) was created, but the email could not be sent: {mailResponse.Message}";
+                return RedirectToAction(nameof(Index));
+            }
+
+            TempData["Success"] = $"Reader {reader.Name} created and approved with code {reader.ReaderCode}. Password setup email sent!";
             return RedirectToAction(nameof(Index));
         }
         PopulateTypeReaderViewBag();
