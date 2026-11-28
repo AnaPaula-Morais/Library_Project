@@ -17,12 +17,15 @@ namespace Library_Project.Controllers
         private readonly UserManager<User> _userManager;
         private readonly DataContext _context;
         private readonly IUserHelper _userHelper;
+        private readonly IMailHelper _mailHelper;
 
-        public EmployeesController(UserManager<User> userManager, DataContext context, IUserHelper userHelper)
+        public EmployeesController(UserManager<User> userManager, DataContext context, IUserHelper userHelper,
+            IMailHelper mailHelper)
         {
             _userManager = userManager;
             _context = context;
             _userHelper = userHelper;
+            _mailHelper = mailHelper;
         }
         public async Task<IActionResult> Index()
         {
@@ -53,7 +56,8 @@ namespace Library_Project.Controllers
                         LastName = model.LastName,
                         Email = model.Username,
                         UserName = model.Username,
-                        MustChangePassword = true
+                        MustChangePassword = true,
+                        EmailConfirmed = true
                     };
 
                     var result = await _userHelper.AddUserAsync(user, model.Password);
@@ -66,16 +70,40 @@ namespace Library_Project.Controllers
                         return View(model);
                     }
 
-                    var createdUser = await _userManager.FindByEmailAsync(model.Username);
-                    if (createdUser != null)
+                    await _userHelper.AddUserToRoleAsync(user, "Employee");
+                    var loginUrl = Url.Action(
+                        "Login",
+                        "Account",
+                        null,
+                        protocol: HttpContext.Request.Scheme);
+
+                    string emailBody = $@"
+                        <h2>Welcome to the Library team</h2>
+                        <p>Hello <strong>{user.FirstName} {user.LastName}</strong>,</p>
+                        <p>Your employee account was created by the administrator.</p>
+                        <p>
+                            <strong>Access email:</strong> {user.Email}<br/>
+                            <strong>Current password:</strong> {model.Password}
+                        </p>
+                        <p>For security reasons, you will be required to change this password the first time you log in to the system.</p>
+                        <strong><p><a href=""{loginUrl}"">Click here to access the system</a></p></strong>";
+
+                    Response mailResponse = _mailHelper.SendMail(
+                        user.Email,
+                        "Library Access - Temporary Credentials",
+                        emailBody);
+
+                    if (mailResponse.IsSuccess)
                     {
-                        createdUser.EmailConfirmed = true;
-                        await _userManager.UpdateAsync(createdUser);
+                        TempData["SuccessMessage"] = "Employee successfully created and email sent!";
+                    }
+                    else
+                    {
+                        TempData["SuccessMessage"] = "Employee created, but failed to send email: {mailResponse.Message}";
                     }
 
-                    await _userHelper.AddUserToRoleAsync(user, "Employee");
-                    TempData["SuccessMessage"] = "Employee successfully created!";
                     return RedirectToAction(nameof(Index));
+
                 }
 
                 ModelState.AddModelError(string.Empty, "This email is already registered.");

@@ -19,7 +19,7 @@
                     <span>Open Page Bookstore</span>
                 </a>
                 <div class="d-flex align-items-center gap-2">
-                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("Employee")))
+                    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin")))
                     {
                         <a asp-controller="Home" asp-action="Dashboard" class="btn btn-light btn-sm fw-bold text-primary">
                             <i class="bi bi-speedometer2 me-1"></i>Management Dashboard
