@@ -119,21 +119,21 @@ public class LoansController : Controller
         bool hasOverdueLoans = await _loanRepository.HasUserOverdueLoansAsync(loan.ReaderId);
         if (hasOverdueLoans)
         {
-            ModelState.AddModelError(string.Empty, "This patron has overdue loans and cannot borrow " +
+            ModelState.AddModelError(string.Empty, "This user has overdue loans and cannot borrow " +
                 "any new items until their status is resolved.");
         }
 
         bool hasReachedLoanLimit = await _loanRepository.HasUserUnreturnedLoansAsync(loan.ReaderId, loan.BookId);
         if (hasReachedLoanLimit)
         {
-            ModelState.AddModelError(string.Empty, "This patron has reached the maximum limit of active loans " +
+            ModelState.AddModelError(string.Empty, "This user has reached the maximum limit of active loans " +
                 "for their type and cannot borrow any new items until they return some of their current loans.");
         }
 
         bool hasUnpaidFees = await _loanRepository.HasUnpaidFeesAsync(loan.ReaderId);
         if (hasUnpaidFees)
         {
-            ModelState.AddModelError(string.Empty, "This patron has unpaid fines and cannot borrow " +
+            ModelState.AddModelError(string.Empty, "This user has unpaid fines and cannot borrow " +
                 "any new items until their fees are settled.");
         }
         if (ModelState.IsValid)

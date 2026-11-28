@@ -27,6 +27,9 @@ namespace Library_Project.Data
             return activeReservationsCount >= maxReservationsAllowed;
         }
 
+        //busca a reserva pendente mais antiga de um livro específico, já
+        //trazendo os dados relacionados do leitor.
+        //Identifica quem é o próximo leitor a ser notificado
         public async Task<Reservation> GetNextPendingReservationWithDetailsAsync(int bookId)
         {
             return await _context.Reservations
@@ -106,7 +109,9 @@ namespace Library_Project.Data
             await _context.SaveChangesAsync();
             return true;
         }
-
+        //Este método localiza a próxima reserva pendente de um livro, envia um email
+        //a notificar o leitor de que o exemplar ficou disponível
+        //e se o envio tiver sucesso, atualiza a reserva para available
         public async Task<bool> NotifyNextPendingReservationAsync(int bookId)
         {
             var reservation = await _context.Reservations
@@ -122,6 +127,7 @@ namespace Library_Project.Data
                 return false;
             }
 
+            //obtenção e montagem do email
             string readerEmail = reservation.Reader?.User?.Email ?? reservation.Reader?.EmailAddress;
             if (string.IsNullOrWhiteSpace(readerEmail))
             {
@@ -136,6 +142,7 @@ namespace Library_Project.Data
                           $"<p>The book <strong>{bookTitle}</strong> you had reserved has just become available in the library!</p>" +
                           $"<p>You have up to <strong>3 days</strong> to pick up the item.</p>";
 
+            //envio do email e atualização da reserva
             var response = _mailHelper.SendMail(readerEmail, subject, body);
 
             if (response != null && response.IsSuccess)
@@ -151,6 +158,8 @@ namespace Library_Project.Data
             return false;
         }
 
+        //varre a base de dados a procura de reservas que ja passaram do prazo de levantamento
+        //marca-as como expiradas e em seguinda notifica o leitor pendente
         public async Task ExpireOverdueReservationsAsync()
         {
             DateTime now = DateTime.Now;
